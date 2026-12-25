@@ -83,7 +83,8 @@ async function api(request, env) {
 
   if (request.method === "GET" && url.pathname === "/api/admin/wallet") {
     if (session.role !== "admin") return reply({ error: "Admin access आवश्यक है।" }, 403);
-    return await getAdminWalletOverview(env);
+    const overview = await getAdminWalletOverview(env);
+    return overview ? reply(overview) : reply({ error: "Admin service-fee policy verification failed." }, 503);
   }
 
   if (request.method === "GET" && url.pathname === "/api/admin/diotp/status") {
