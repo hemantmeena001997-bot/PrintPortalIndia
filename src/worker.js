@@ -1,5 +1,6 @@
 import { getSession, login, logout } from "./lib/auth.js";
 import { listPartners, createPartner, updatePartner } from "./lib/partners.js";
+import { adminBootstrapStatus, bootstrapAdmin } from "./lib/admin-bootstrap.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -40,6 +41,12 @@ async function api(request, env) {
   const url = new URL(request.url);
   if (request.method === "GET" && url.pathname === "/api/health") {
     return reply({ status: "ok", service: "PrintPortalIndia API" });
+  }
+  if (request.method === "GET" && url.pathname === "/api/admin/bootstrap/status") return await adminBootstrapStatus(env);
+  if (request.method === "POST" && url.pathname === "/api/admin/bootstrap") {
+    const body = await readJson(request);
+    if (!body) return reply({ error: "अमान्य अनुरोध।" }, 400);
+    return await bootstrapAdmin(new Request(request, { body: JSON.stringify(body) }), env);
   }
   if (request.method === "POST" && url.pathname === "/api/register") {
     return reply({ error: "मोबाइल नंबर का सुरक्षित सत्यापन अभी चालू नहीं है। अकाउंट रजिस्ट्रेशन फिलहाल उपलब्ध नहीं है।" }, 503);
