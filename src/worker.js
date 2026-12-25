@@ -86,12 +86,12 @@ async function api(request, env) {
   if (request.method === "PATCH" && partnerMatch) return await updatePartner(request, env, session, partnerMatch[1]);
 
   if (request.method === "GET" && url.pathname === "/api/wallet") {
-    const row = await env.DB.prepare("SELECT COALESCE(SUM(amount_paise),0) AS balance_paise FROM wallet_ledger WHERE customer_id=? AND status='posted'")
+    const row = await env.DB.prepare("SELECT COALESCE(SUM(amount_paise),0) AS balance_paise FROM wallet_ledger WHERE customer_id=?")
       .bind(session.customer_id).first();
     return reply({ balance_paise: row?.balance_paise || 0, top_up_enabled: false });
   }
   if (request.method === "GET" && url.pathname === "/api/orders") {
-    const result = await env.DB.prepare("SELECT id,service_code,description,quantity,amount_paise,status,created_at FROM print_orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 25")
+    const result = await env.DB.prepare("SELECT id,service_name AS service_code,service_name AS description,copies AS quantity,price_paise AS amount_paise,status,created_at FROM print_orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 25")
       .bind(session.customer_id).all();
     return reply({ orders: result.results || [] });
   }
