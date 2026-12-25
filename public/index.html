@@ -52,7 +52,20 @@
       </div>
       <p class="registration-note">यह Print Portal India एक स्वतंत्र सेवा-मार्गदर्शिका है, राजस्थान सरकार या e-Mitra का आधिकारिक पोर्टल नहीं। यहाँ से सरकारी लॉगिन या निजी रिकॉर्ड प्राप्त नहीं किए जाते।</p>
     </section>
-    <section class="pan-panel" id="pan"><div class="pan-copy"><p class="eyebrow">PAN CARD • EXISTING PAN HOLDERS</p><h2>Download your original e-PAN PDF.</h2><p>Original photo, signature and QR code are supplied by the issuing provider. Use the official provider that processed your PAN.</p><div class="notice"><strong>Safety:</strong> PAN/Aadhaar details and OTP केवल official website पर दर्ज करें। यह portal OTP या identity documents नहीं मांगता।</div></div>
+    <section class="pan-lookup-card" aria-labelledby="panLookupTitle">
+        <div><p class="eyebrow">AUTHORIZED PAN LOOKUP</p><h3 id="panLookupTitle">Aadhaar से PAN खोजें</h3>
+        <p>यह सुविधा केवल लॉगिन किए हुए ग्राहक और सत्यापित अधिकृत प्रदाता के माध्यम से काम करेगी। Aadhaar नंबर ब्राउज़र में सेव नहीं होगा।</p></div>
+        <form id="panLookupForm">
+          <label for="panAadhaar">12 अंकों का Aadhaar नंबर</label>
+          <input id="panAadhaar" type="password" inputmode="numeric" autocomplete="off" maxlength="12" pattern="[0-9]{12}" placeholder="•••• •••• ••••" required>
+          <label class="consent-row"><input id="panLookupConsent" type="checkbox" required> मैं इस lookup के लिए अपनी स्पष्ट सहमति देता/देती हूँ और पुष्टि करता/करती हूँ कि यह मेरा Aadhaar है या मेरे पास वैध अनुमति है।</label>
+          <button class="primary-button" type="submit">PAN Lookup करें →</button>
+          <p id="panLookupStatus" class="form-message" role="status" aria-live="polite"></p>
+          <div id="panLookupResult" class="pan-result" hidden></div>
+          <small>यदि अधिकृत प्रदाता OTP अनिवार्य करता है, तो lookup यहीं रुक जाएगा। कोई OTP bypass नहीं होगा।</small>
+        </form>
+      </section>
+      <section class="pan-panel" id="pan"><div class="pan-copy"><p class="eyebrow">PAN CARD • EXISTING PAN HOLDERS</p><h2>Download your original e-PAN PDF.</h2><p>Original photo, signature and QR code are supplied by the issuing provider. Use the official provider that processed your PAN.</p><div class="notice"><strong>Safety:</strong> PAN/Aadhaar details and OTP केवल official website पर दर्ज करें। यह portal OTP या identity documents नहीं मांगता।</div></div>
       <div class="provider-list">
         <a class="provider" href="https://www.incometax.gov.in/iec/foportal/" target="_blank" rel="noopener noreferrer"><span><b>Aadhaar to PAN Find / Know Your PAN</b><small>आधिकारिक Income Tax portal पर Aadhaar-linked e-PAN विकल्प और Know Your PAN सेवा खोलें। PAN पहले से allot है तो उपलब्ध आधिकारिक विकल्प से जाँचें।</small></span><span>↗</span></a>
         <a class="provider" href="https://www.incometax.gov.in/iec/foportal/" target="_blank" rel="noopener noreferrer"><span><b>Aadhaar se e-PAN Status / Download</b><small>Aadhaar OTP से जारी e-PAN का status देखें या उपलब्ध होने पर original PDF डाउनलोड करें।</small></span><span>↗</span></a>
