@@ -20,13 +20,20 @@ export async function bootstrapAdmin(request, env, parsedBody = undefined) {
   const existing = await env.DB.prepare("SELECT COUNT(*) AS total FROM customers WHERE role='admin'").first();
   if ((existing?.total || 0) !== 0) return json({ error: "Admin account पहले से मौजूद है।" }, 409);
   const id = crypto.randomUUID(), salt = randomHex(16);
-  const passwordHash = await derivePasswordHash(body.password, salt);
+  let passwordHash;
+  try {
+    passwordHash = await derivePasswordHash(body.password, salt);
+  } catch (error) {
+    console.error("ADMIN_BOOTSTRAP_STAGE_FAILED", { stage: "password_hash", name: error?.name || "Error" });
+    return json({ error: "Admin password सुरक्षित रूप से तैयार नहीं हो पाया।", code: "ADMIN_HASH_FAILED" }, 500);
+  }
   try {
     const result = await env.DB.prepare("INSERT INTO customers (id,mobile,password_hash,password_salt,status,role) SELECT ?,?,?,?,'active','admin' WHERE NOT EXISTS (SELECT 1 FROM customers WHERE role='admin')").bind(id, body.mobile, passwordHash, salt).run();
     if ((result.meta?.changes ?? result.changes ?? 0) !== 1) return json({ error: "Admin setup पहले ही पूरा हो चुका है।" }, 409);
   } catch (error) {
     if (String(error?.message || "").toLowerCase().includes("unique")) return json({ error: "इस मोबाइल नंबर का account पहले से मौजूद है या Admin setup पूरा हो चुका है।" }, 409);
-    throw error;
+    console.error("ADMIN_BOOTSTRAP_STAGE_FAILED", { stage: "database_insert", name: error?.name || "Error" });
+    return json({ error: "Admin account Database में सुरक्षित नहीं हो पाया।", code: "ADMIN_DB_INSERT_FAILED" }, 500);
   }
   return json({ ok: true, message: "Admin account सुरक्षित रूप से बन गया। अब Login कर सकते हैं।" }, 201);
 }
