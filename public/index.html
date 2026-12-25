@@ -54,7 +54,21 @@
         <label for="mobile">Mobile number</label><input id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="username" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required>
         <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="1" maxlength="256" placeholder="Your password" required>
         <button class="primary-button" type="submit">Login securely →</button><p id="loginMessage" class="form-message" role="status" aria-live="polite"></p>
-        <p class="registration-note">New customer registration will open after secure mobile ownership verification is configured. Password recovery is not enabled yet.</p>
+        <p class="registration-note">नया ग्राहक? पहले मोबाइल OTP सत्यापित करें, फिर पासवर्ड बनाएँ। OTP केवल DiOTP के माध्यम से भेजा जाता है।</p>
+      </form>
+      <form id="registrationForm" class="login-form">
+        <h3>New Customer Registration</h3>
+        <label for="regMobile">Mobile number</label><input id="regMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required>
+        <button class="secondary-button" id="sendRegOtp" type="button">Send OTP</button>
+        <div id="regOtpStep" hidden>
+          <label for="regOtp">6-digit OTP</label><input id="regOtp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code">
+          <button class="secondary-button" id="verifyRegOtp" type="button">Verify OTP</button>
+        </div>
+        <div id="regPasswordStep" hidden>
+          <label for="regPassword">Create password (minimum 12 characters)</label><input id="regPassword" type="password" minlength="12" maxlength="256" autocomplete="new-password">
+          <button class="primary-button" id="completeReg" type="button">Complete registration →</button>
+        </div>
+        <p id="registrationMessage" class="form-message" role="status" aria-live="polite"></p>
       </form>
       <div id="customerDashboard" class="customer-dashboard" hidden>
         <div class="dashboard-top"><div><p class="eyebrow">SIGNED IN</p><h3 id="customerMobile"></h3></div><button id="logoutButton" class="secondary-button" type="button">Logout</button></div>
