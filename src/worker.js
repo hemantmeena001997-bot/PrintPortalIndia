@@ -113,7 +113,7 @@ async function api(request, env) {
     return reply({ balance_paise: row?.balance_paise || 0, top_up_enabled: false });
   }
   if (request.method === "GET" && url.pathname === "/api/orders") {
-    const result = await env.DB.prepare("SELECT id,service_name AS service_code,service_name AS description,copies AS quantity,price_paise AS amount_paise,status,created_at FROM print_orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 25")
+    const result = await env.DB.prepare("SELECT id,service_code,description,quantity,amount_paise,status,created_at FROM print_orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 25")
       .bind(session.customer_id).all();
     return reply({ orders: result.results || [] });
   }
