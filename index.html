@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <meta name="description" content="Print Portal India - privacy-first access to official digital document and print services.">
+  <title>Print Portal India</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Print Portal India home"><span class="brand-mark">P</span><span>PRINT PORTAL <small>INDIA</small></span></a>
+    <button class="menu-button" id="menuButton" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav id="mainNav"><a href="#services">Services</a><a href="#pan">PAN Help</a><a href="#safety">Privacy & Safety</a></nav>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">DIGITAL SERVICES • DOCUMENT PRINTING</p>
+        <h1>Your services,<br><span>all in one place.</span></h1>
+        <p class="intro">Find official service links, retrieve your own documents securely, and prepare them for printing.</p>
+        <a class="primary-button" href="#services">Explore services <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="welcome-art" aria-hidden="true"><div class="paper paper-back"></div><div class="paper paper-front"><div class="paper-line wide"></div><div class="paper-line"></div><div class="paper-line short"></div><div class="paper-stamp">PDF</div></div><div class="art-orbit"></div></div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Print Management</h2></div><span class="section-note">More services will be added after verification</span></div>
+      <div class="service-grid">
+        <a class="service-card featured" href="#pan"><span class="service-icon">▤</span><strong>PAN Card Services</strong><small>Find PAN guidance, official e-PAN download and reprint links</small><span class="card-arrow">Open service →</span></a>
+        <a class="service-card" href="https://myaadhaar.uidai.gov.in/" target="_blank" rel="noopener noreferrer"><span class="service-icon">◉</span><strong>Aadhaar Services</strong><small>Open UIDAI's official self-service portal</small><span class="card-arrow">UIDAI portal ↗</span></a>
+        <a class="service-card" href="https://parivahan.gov.in/" target="_blank" rel="noopener noreferrer"><span class="service-icon">▱</span><strong>Vehicle Services</strong><small>Official Parivahan services</small><span class="card-arrow">Parivahan ↗</span></a>
+        <a class="service-card" href="https://nfsa.gov.in/" target="_blank" rel="noopener noreferrer"><span class="service-icon">▦</span><strong>Ration Services</strong><small>National Food Security portal</small><span class="card-arrow">NFSA portal ↗</span></a>
+        <a class="service-card" href="https://voters.eci.gov.in/" target="_blank" rel="noopener noreferrer"><span class="service-icon">☑</span><strong>Voter Services</strong><small>Election Commission voter services</small><span class="card-arrow">ECI portal ↗</span></a>
+        <a class="service-card" href="https://eshram.gov.in/" target="_blank" rel="noopener noreferrer"><span class="service-icon">♧</span><strong>e-Shram Services</strong><small>Official e-Shram portal</small><span class="card-arrow">e-Shram ↗</span></a>
+        <a class="service-card" href="https://udyamregistration.gov.in/" target="_blank" rel="noopener noreferrer"><span class="service-icon">▥</span><strong>Udyam Services</strong><small>Official MSME registration portal</small><span class="card-arrow">Udyam ↗</span></a>
+        <a class="service-card" href="https://www.gst.gov.in/" target="_blank" rel="noopener noreferrer"><span class="service-icon">₹</span><strong>GST Services</strong><small>Goods and Services Tax portal</small><span class="card-arrow">GST portal ↗</span></a>
+        <a class="service-card" href="https://beneficiary.nha.gov.in/" target="_blank" rel="noopener noreferrer"><span class="service-icon">✚</span><strong>Ayushman Services</strong><small>Official beneficiary portal</small><span class="card-arrow">NHA portal ↗</span></a>
+      </div>
+    </section>
+
+    <section class="pan-panel" id="pan">
+      <div class="pan-copy"><p class="eyebrow">PAN CARD • EXISTING PAN HOLDERS</p><h2>Find your PAN.<br>Download the original e-PAN.</h2><p>Use the official provider that handled your PAN application. This portal guides you to the provider; it does not access private PAN databases or generate replacement PAN PDFs.</p><div class="notice"><strong>Important:</strong> PAN retrieval may require identity details, OTP or other verification on the official provider website. Aadhaar number alone does not guarantee an instant PAN lookup.</div></div>
+      <div class="provider-list">
+        <a class="provider" href="https://www.incometax.gov.in/" target="_blank" rel="noopener noreferrer"><span><b>Income Tax Department</b><small>Official e-Filing / PAN services</small></span><span>↗</span></a>
+        <a class="provider" href="https://tinpan.proteantech.in/" target="_blank" rel="noopener noreferrer"><span><b>Protean (formerly NSDL)</b><small>PAN services and eligible e-PAN download</small></span><span>↗</span></a>
+        <a class="provider" href="https://www.pan.utiitsl.com/" target="_blank" rel="noopener noreferrer"><span><b>UTI Infrastructure Technology</b><small>PAN services and eligible e-PAN download</small></span><span>↗</span></a>
+      </div>
+    </section>
+
+    <section class="safety-section" id="safety">
+      <div><p class="eyebrow">PRIVACY BY DESIGN</p><h2>Your identity data stays with you.</h2><p>Never enter Aadhaar OTP, PAN details, passwords or banking credentials into an unofficial page. Complete verification only on the official government/provider website.</p></div>
+      <ul><li>No Aadhaar/PAN lookup database on this website</li><li>No collection of OTPs or login passwords</li><li>Original PDF must come directly from the official provider</li><li>Print only documents you are authorized to access</li></ul>
+    </section>
+  </main>
+  <footer><span>© <span id="year"></span> Print Portal India</span><span>Independent service guide • Not a government website</span></footer>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
