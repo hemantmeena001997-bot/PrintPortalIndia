@@ -13,3 +13,7 @@ The first Admin is created through the one-time `/api/admin/bootstrap` endpoint.
 Apply migrations in order, including `migrations/0004_single_admin.sql`, before deploying the matching Worker code.
 
 Customer registration remains disabled until a real SMS OTP provider is selected, configured and tested. No paid SMS credits or provider account should be purchased without the owner's explicit approval.
+
+## Controlled deployment
+
+Production deployment runs only from `setup/modular-foundation` when a commit message includes `[deploy-printportalindia]`. GitHub Actions validates the source and tests before Wrangler deploys the `printportalindia` Worker. Deployment credentials are stored only as repository Actions secrets (`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`).
