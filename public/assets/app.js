@@ -137,3 +137,21 @@ if(registrationForm){
   if(mobileAtSend&&current!==mobileAtSend){registrationChallenge=null;verified=false;document.querySelector("#regOtpStep").hidden=true;document.querySelector("#regPasswordStep").hidden=true;message.textContent="मोबाइल नंबर बदल गया। नया OTP मँगाएँ।";}
  });
 }
+
+const panLookupForm=document.querySelector("#panLookupForm");
+if(panLookupForm){
+ panLookupForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const status=document.querySelector("#panLookupStatus"), result=document.querySelector("#panLookupResult");
+  const aadhaar=document.querySelector("#panAadhaar").value.trim();
+  result.hidden=true;result.textContent="";
+  if(!/^\\d{12}$/.test(aadhaar)){status.textContent="12 अंकों का सही Aadhaar नंबर दर्ज करें।";return;}
+  if(!document.querySelector("#panLookupConsent").checked){status.textContent="पहले अपनी सहमति दें।";return;}
+  const button=panLookupForm.querySelector("button[type=submit]");button.disabled=true;status.textContent="अधिकृत प्रदाता से lookup जाँच रहे हैं…";
+  try{
+   const data=await api("/api/pan/aadhaar-lookup",{method:"POST",body:JSON.stringify({aadhaar,consent:true})});
+   result.textContent="PAN Number: "+data.pan_number;result.hidden=false;status.textContent="Lookup सफल रहा।";
+  }catch(error){status.textContent=error.message;}
+  finally{document.querySelector("#panAadhaar").value="";button.disabled=false;}
+ });
+}
