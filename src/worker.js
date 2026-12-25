@@ -1,6 +1,7 @@
 import { getSession, login, logout } from "./lib/auth.js";
 import { listPartners, createPartner, updatePartner } from "./lib/partners.js";
 import { adminBootstrapStatus, bootstrapAdmin } from "./lib/admin-bootstrap.js";
+import { sendRegistrationOtp, verifyRegistrationOtp, completeRegistration } from "./lib/registration-otp.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -48,6 +49,9 @@ async function api(request, env) {
     if (!body) return reply({ error: "अमान्य अनुरोध।" }, 400);
     return await bootstrapAdmin(new Request(request, { body: JSON.stringify(body) }), env);
   }
+  if (request.method === "POST" && url.pathname === "/api/register/otp/send") return await sendRegistrationOtp(request, env);
+  if (request.method === "POST" && url.pathname === "/api/register/otp/verify") return await verifyRegistrationOtp(request, env);
+  if (request.method === "POST" && url.pathname === "/api/register/complete") return await completeRegistration(request, env);
   if (request.method === "POST" && url.pathname === "/api/register") {
     return reply({ error: "मोबाइल नंबर का सुरक्षित सत्यापन अभी चालू नहीं है। अकाउंट रजिस्ट्रेशन फिलहाल उपलब्ध नहीं है।" }, 503);
   }
