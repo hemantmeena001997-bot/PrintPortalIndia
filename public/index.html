@@ -52,6 +52,20 @@
         <div class="dashboard-top"><div><p class="eyebrow">SIGNED IN</p><h3 id="customerMobile"></h3></div><button id="logoutButton" class="secondary-button" type="button">Logout</button></div>
         <div class="dashboard-grid"><article><span>Wallet balance</span><strong id="walletBalance">—</strong><small>Top-up unavailable until verified payment setup</small></article><article><span>Print orders</span><strong id="orderCount">—</strong><small>Recent customer orders</small></article><article><span>Complaints</span><strong id="complaintCount">—</strong><small>Support requests</small></article></div>
         <form id="complaintForm" class="complaint-form"><h3>Submit a complaint</h3><label for="complaintSubject">Subject</label><input id="complaintSubject" maxlength="100" required><label for="complaintMessage">Details</label><textarea id="complaintMessage" maxlength="2000" rows="3" required></textarea><button class="primary-button" type="submit">Send complaint</button><p id="complaintStatus" class="form-message" role="status"></p></form>
+        <section id="partnerPanel" class="complaint-form" hidden>
+          <h3 id="partnerHeading">Partner Management</h3>
+          <p id="partnerHelp" class="registration-note">Admin और Distributor के लिए सीमित अधिकारों वाला प्रबंधन।</p>
+          <form id="partnerForm">
+            <label for="partnerType">Partner type</label>
+            <select id="partnerType"><option value="distributor">Distributor</option><option value="retailer">Retailer</option></select>
+            <label for="partnerMobile">Registered customer mobile</label><input id="partnerMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required>
+            <label for="partnerBusiness">Business name</label><input id="partnerBusiness" maxlength="120" required>
+            <label for="partnerContact">Contact person</label><input id="partnerContact" maxlength="100">
+            <label for="partnerParent">Parent Distributor (Retailer only)</label><select id="partnerParent"><option value="">No parent / choose later</option></select>
+            <button class="primary-button" type="submit">Create partner request</button><p id="partnerStatus" class="form-message" role="status"></p>
+          </form>
+          <div id="partnerList"></div>
+        </section>
       </div>
     </section>
     <section class="safety-section" id="safety"><div><p class="eyebrow">PRIVACY BY DESIGN</p><h2>Your identity data stays with you.</h2><p>Never enter Aadhaar OTP, PAN details, passwords or banking credentials into an unofficial page. Complete verification only on official provider websites.</p></div><ul><li>No PAN/Aadhaar document storage</li><li>No OTP collection</li><li>Original e-PAN comes from official provider</li><li>Wallet top-up is disabled until payment gateway verification</li></ul></section>
