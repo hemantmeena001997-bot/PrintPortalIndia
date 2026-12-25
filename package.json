@@ -1,0 +1,9 @@
+{
+  "name": "printportalindia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/worker.js && node --check src/lib/auth.js && node --check src/lib/security.js && node --check src/lib/partners.js && node --check public/assets/app.js"
+  }
+}
