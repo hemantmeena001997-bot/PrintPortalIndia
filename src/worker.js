@@ -47,7 +47,7 @@ async function api(request, env) {
   if (request.method === "POST" && url.pathname === "/api/admin/bootstrap") {
     const body = await readJson(request);
     if (!body) return reply({ error: "अमान्य अनुरोध।" }, 400);
-    return await bootstrapAdmin(new Request(request, { body: JSON.stringify(body) }), env);
+    return await bootstrapAdmin(new Request(request.url, { method: request.method, headers: request.headers, body: JSON.stringify(body) }), env);
   }
   if (request.method === "POST" && url.pathname === "/api/register/otp/send") return await sendRegistrationOtp(request, env);
   if (request.method === "POST" && url.pathname === "/api/register/otp/verify") return await verifyRegistrationOtp(request, env);
