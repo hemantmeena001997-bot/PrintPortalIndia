@@ -1,9 +1,18 @@
 {
   "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
   "name": "printportalindia",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-25",
   "assets": {
-    "directory": ".",
+    "directory": "./public",
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "printportalindia",
+      "database_id": "9d1e4b0e-f7a1-4b17-b10b-e769b19cbec4"
+    }
+  ]
 }
