@@ -1,7 +1,7 @@
 import { getSession, login, logout } from "./lib/auth.js";
 import { listPartners, createPartner, updatePartner } from "./lib/partners.js";
 import { adminBootstrapStatus, bootstrapAdmin } from "./lib/admin-bootstrap.js";
-import { sendRegistrationOtp, verifyRegistrationOtp, completeRegistration } from "./lib/registration-otp.js";
+import { sendRegistrationOtp, verifyRegistrationOtp, completeRegistration, checkDiotpAccount } from "./lib/registration-otp.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -79,6 +79,11 @@ async function api(request, env) {
 
   const session = await getSession(request, env, request.method !== "GET");
   if (!session) return reply({ error: "लॉगिन या सुरक्षा सत्यापन आवश्यक है।" }, 401);
+
+  if (request.method === "GET" && url.pathname === "/api/admin/diotp/status") {
+    if (session.role !== "admin") return reply({ error: "Admin access आवश्यक है।" }, 403);
+    return await checkDiotpAccount(env);
+  }
 
   if (request.method === "GET" && url.pathname === "/api/partners") return await listPartners(env, session);
   if (request.method === "POST" && url.pathname === "/api/partners") return await createPartner(request, env, session);
