@@ -16,7 +16,7 @@ if(adminBootstrapForm){
 const loginForm=document.querySelector("#loginForm"),loginMessage=document.querySelector("#loginMessage"),dashboard=document.querySelector("#customerDashboard");
 function csrf(){const item=document.cookie.split("; ").find(x=>x.startsWith("__Host-ppi_csrf="));return item?decodeURIComponent(item.split("=").slice(1).join("=")):"";}
 async function api(path,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(options.method&&options.method!=="GET")headers["X-CSRF-Token"]=csrf();const response=await fetch(path,{...options,headers,credentials:"same-origin"});const data=await response.json().catch(()=>({error:"Server response समझ नहीं आया।"}));if(!response.ok)throw new Error(data.error||"Request असफल हुआ।");return data;}
-async function loadDashboard(customer){document.querySelector("#customerMobile").textContent=customer.mobile;const [wallet,orders,complaints]=await Promise.all([api("/api/wallet"),api("/api/orders"),api("/api/complaints")]);document.querySelector("#walletBalance").textContent="₹"+(wallet.balance_paise/100).toFixed(2);document.querySelector("#orderCount").textContent=orders.orders.length;document.querySelector("#complaintCount").textContent=complaints.complaints.length;dashboard.hidden=false;loginForm.hidden=true;setupPartnerPanel(customer);}
+async function loadDashboard(customer){document.querySelector("#customerMobile").textContent=customer.mobile;const [wallet,orders,complaints]=await Promise.all([api("/api/wallet"),api("/api/orders"),api("/api/complaints")]);document.querySelector("#walletBalance").textContent="₹"+(wallet.balance_paise/100).toFixed(2);document.querySelector("#orderCount").textContent=orders.orders.length;document.querySelector("#complaintCount").textContent=complaints.complaints.length;dashboard.hidden=false;loginForm.hidden=true;setupPartnerPanel(customer);setupAdminWalletPanel(customer);}
 if(loginForm){loginForm.addEventListener("submit",async event=>{event.preventDefault();loginMessage.textContent="लॉगिन जाँच रहे हैं…";const mobile=document.querySelector("#mobile").value.trim(),password=document.querySelector("#password").value;try{const result=await api("/api/login",{method:"POST",body:JSON.stringify({mobile,password})});await loadDashboard(result.customer);loginMessage.textContent="";document.querySelector("#password").value="";}catch(error){loginMessage.textContent=error.message;}});}
 
 async function setupPartnerPanel(customer){
@@ -51,6 +51,21 @@ async function setupPartnerPanel(customer){
    const result=await api("/api/partners",{method:"POST",body:JSON.stringify(body)});status.textContent=result.message;form.reset();if(customer.role!=="admin"){type.value="retailer";type.disabled=true;}await refresh();
   }catch(e){status.textContent=e.message;}
  };
+}
+
+
+async function setupAdminWalletPanel(customer){
+ const panel=document.querySelector("#adminWalletPanel");if(!panel||customer.role!=="admin")return;
+ panel.hidden=false;const message=document.querySelector("#adminWalletMessage");message.textContent="Admin wallet details लोड हो रहे हैं…";
+ try{
+  const data=await api("/api/admin/wallet");
+  document.querySelector("#adminFeeValue").textContent="₹0.00";
+  document.querySelector("#adminCustomerCount").textContent=String(data.customer_count);
+  document.querySelector("#adminWalletTotal").textContent="₹"+(data.customer_wallet_total_paise/100).toFixed(2);
+  const list=document.querySelector("#adminServiceFees");list.replaceChildren();
+  for(const service of data.services){const row=document.createElement("div");row.className="admin-fee-row";const name=document.createElement("strong");name.textContent=service.display_name;const fee=document.createElement("span");fee.textContent="₹0.00";row.append(name,fee);list.append(row);}
+  message.textContent="Admin service fees सफलतापूर्वक लोड हुए।";
+ }catch(error){message.textContent=error.message;}
 }
 
 const logoutButton=document.querySelector("#logoutButton");if(logoutButton)logoutButton.addEventListener("click",async()=>{logoutButton.disabled=true;try{await api("/api/logout",{method:"POST",body:"{}"});dashboard.hidden=true;loginForm.hidden=false;}catch(error){alert(error.message);}finally{logoutButton.disabled=false;}});
