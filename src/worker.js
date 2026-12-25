@@ -1,4 +1,5 @@
 import { getSession, login, logout } from "./lib/auth.js";
+import { listPartners, createPartner, updatePartner } from "./lib/partners.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -38,7 +39,7 @@ async function api(request, env) {
   if (request.method === "GET" && url.pathname === "/api/me") {
     const session = await getSession(request, env);
     if (!session) return reply({ error: "कृपया लॉगिन करें।" }, 401);
-    return reply({ customer: { id: session.customer_id, mobile: session.mobile } });
+    return reply({ customer: { id: session.customer_id, mobile: session.mobile, role: session.role, partner_type: session.partner_type, partner_status: session.partner_status } });
   }
 
   if (request.method === "POST" && url.pathname === "/api/logout") {
@@ -48,6 +49,11 @@ async function api(request, env) {
 
   const session = await getSession(request, env, request.method !== "GET");
   if (!session) return reply({ error: "लॉगिन या सुरक्षा सत्यापन आवश्यक है।" }, 401);
+
+  if (request.method === "GET" && url.pathname === "/api/partners") return await listPartners(env, session);
+  if (request.method === "POST" && url.pathname === "/api/partners") return await createPartner(request, env, session);
+  const partnerMatch = url.pathname.match(/^\/api\/partners\/([a-f0-9-]{36})$/i);
+  if (request.method === "PATCH" && partnerMatch) return await updatePartner(request, env, session, partnerMatch[1]);
 
   if (request.method === "GET" && url.pathname === "/api/wallet") {
     const row = await env.DB.prepare("SELECT COALESCE(SUM(amount_paise),0) AS balance_paise FROM wallet_ledger WHERE customer_id=? AND status='posted'")
