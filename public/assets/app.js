@@ -1,6 +1,18 @@
 const menuButton=document.querySelector("#menuButton"),mainNav=document.querySelector("#mainNav");
 if(menuButton&&mainNav){menuButton.addEventListener("click",()=>{const open=mainNav.classList.toggle("open");menuButton.setAttribute("aria-expanded",String(open));});mainNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mainNav.classList.remove("open");menuButton.setAttribute("aria-expanded","false");}));}
 const year=document.querySelector("#year");if(year)year.textContent=new Date().getFullYear();
+const adminBootstrapForm=document.querySelector("#adminBootstrapForm");
+if(adminBootstrapForm){
+ fetch("/api/admin/bootstrap/status").then(r=>r.json()).then(data=>{if(data.available)adminBootstrapForm.hidden=false;}).catch(()=>{});
+ adminBootstrapForm.addEventListener("submit",async event=>{
+  event.preventDefault();const message=document.querySelector("#adminSetupMessage");message.textContent="Creating secure Admin account…";
+  const code=document.querySelector("#adminSetupCode").value;
+  try{
+   const result=await api("/api/admin/bootstrap",{method:"POST",headers:{"X-Admin-Bootstrap-Token":code},body:JSON.stringify({mobile:document.querySelector("#adminMobile").value.trim(),password:document.querySelector("#adminPassword").value})});
+   message.textContent=result.message;adminBootstrapForm.reset();adminBootstrapForm.hidden=true;
+  }catch(error){message.textContent=error.message;}
+ });
+}
 const loginForm=document.querySelector("#loginForm"),loginMessage=document.querySelector("#loginMessage"),dashboard=document.querySelector("#customerDashboard");
 function csrf(){const item=document.cookie.split("; ").find(x=>x.startsWith("__Host-ppi_csrf="));return item?decodeURIComponent(item.split("=").slice(1).join("=")):"";}
 async function api(path,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(options.method&&options.method!=="GET")headers["X-CSRF-Token"]=csrf();const response=await fetch(path,{...options,headers,credentials:"same-origin"});const data=await response.json().catch(()=>({error:"Server response समझ नहीं आया।"}));if(!response.ok)throw new Error(data.error||"Request असफल हुआ।");return data;}
@@ -41,6 +53,6 @@ async function setupPartnerPanel(customer){
  };
 }
 
-const logoutButton=document.querySelector("#logoutButton");if(logoutButton)logoutButton.addEventListener("click",async()=>{try{await api("/api/logout",{method:"POST",body:"{}"});}catch{}dashboard.hidden=true;loginForm.hidden=false;});
+const logoutButton=document.querySelector("#logoutButton");if(logoutButton)logoutButton.addEventListener("click",async()=>{logoutButton.disabled=true;try{await api("/api/logout",{method:"POST",body:"{}"});dashboard.hidden=true;loginForm.hidden=false;}catch(error){alert(error.message);}finally{logoutButton.disabled=false;}});
 const complaintForm=document.querySelector("#complaintForm");if(complaintForm)complaintForm.addEventListener("submit",async event=>{event.preventDefault();const status=document.querySelector("#complaintStatus");status.textContent="भेज रहे हैं…";try{await api("/api/complaints",{method:"POST",body:JSON.stringify({subject:document.querySelector("#complaintSubject").value,message:document.querySelector("#complaintMessage").value})});status.textContent="शिकायत दर्ज हो गई।";complaintForm.reset();const data=await api("/api/complaints");document.querySelector("#complaintCount").textContent=data.complaints.length;}catch(error){status.textContent=error.message;}});
 (async()=>{try{const result=await api("/api/me");await loadDashboard(result.customer);}catch{}})();
