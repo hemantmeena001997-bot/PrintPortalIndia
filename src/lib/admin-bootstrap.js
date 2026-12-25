@@ -5,13 +5,13 @@ export async function adminBootstrapStatus(env) {
   const row = await env.DB.prepare("SELECT COUNT(*) AS total FROM customers WHERE role='admin'").first();
   return json({ available: Boolean(env.ADMIN_BOOTSTRAP_TOKEN) && (row?.total || 0) === 0 });
 }
-export async function bootstrapAdmin(request, env) {
+export async function bootstrapAdmin(request, env, parsedBody = undefined) {
   if (!env.DB) return json({ error: "सेवा उपलब्ध नहीं है।" }, 503);
   if (typeof env.ADMIN_BOOTSTRAP_TOKEN !== "string" || env.ADMIN_BOOTSTRAP_TOKEN.length < 32) return json({ error: "Admin का सुरक्षित प्रारंभिक सेटअप configure नहीं है।" }, 503);
   const ipHash = await sha256Hex(request.headers.get("CF-Connecting-IP") || "unknown");
   const attempts = await env.DB.prepare("SELECT COUNT(*) AS total FROM login_attempts WHERE mobile='__admin_bootstrap__' AND ip_hash=? AND julianday(attempted_at)>=julianday('now','-1 hour')").bind(ipHash).first();
   if ((attempts?.total || 0) >= 5) return json({ error: "बहुत अधिक प्रयास हुए। एक घंटे बाद फिर कोशिश करें।" }, 429);
-  const body = await request.json().catch(() => null);
+  const body = parsedBody === undefined ? await request.json().catch(() => null) : parsedBody;
   const token = request.headers.get("X-Admin-Bootstrap-Token") || "";
   const tokenValid = safeEqualHex(await sha256Hex(token), await sha256Hex(env.ADMIN_BOOTSTRAP_TOKEN));
   const valid = tokenValid && validMobile(body?.mobile) && typeof body?.password === "string" && body.password.length >= 12 && body.password.length <= 256;
