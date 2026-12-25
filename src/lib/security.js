@@ -11,11 +11,27 @@ export async function sha256Hex(value) {
   return [...new Uint8Array(digest)].map((part) => part.toString(16).padStart(2, "0")).join("");
 }
 
+// Cloudflare's hosted WebCrypto has a practical PBKDF2 iteration ceiling.
+// Chain six independently salted 100k-round PBKDF2 stages so each individual
+// deriveBits call stays within that ceiling while preserving ~600k sequential
+// HMAC-SHA-256 rounds of password-stretching work overall.
 export async function derivePasswordHash(password, saltHex) {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const salt = Uint8Array.from(saltHex.match(/.{2}/g) || [], (part) => parseInt(part, 16));
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 600000 }, key, 256);
-  return [...new Uint8Array(bits)].map((part) => part.toString(16).padStart(2, "0")).join("");
+  const baseSalt = Uint8Array.from(saltHex.match(/.{2}/g) || [], (part) => parseInt(part, 16));
+  let material = encoder.encode(password);
+  for (let stage = 1; stage <= 6; stage += 1) {
+    const key = await crypto.subtle.importKey("raw", material, "PBKDF2", false, ["deriveBits"]);
+    const stageLabel = encoder.encode(`printportalindia-password-stage-${stage}`);
+    const salt = new Uint8Array(baseSalt.length + stageLabel.length);
+    salt.set(baseSalt);
+    salt.set(stageLabel, baseSalt.length);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 },
+      key,
+      256
+    );
+    material = new Uint8Array(bits);
+  }
+  return [...material].map((part) => part.toString(16).padStart(2, "0")).join("");
 }
 
 export function safeEqualHex(left, right) {
