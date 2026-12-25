@@ -93,6 +93,14 @@
         <div class="dashboard-top"><div><p class="eyebrow">SIGNED IN</p><h3 id="customerMobile"></h3></div><button id="logoutButton" class="secondary-button" type="button">Logout</button></div>
         <div class="dashboard-grid"><article><span>Wallet balance</span><strong id="walletBalance">—</strong><small>Top-up unavailable until verified payment setup</small></article><article><span>Print orders</span><strong id="orderCount">—</strong><small>Recent customer orders</small></article><article><span>Complaints</span><strong id="complaintCount">—</strong><small>Support requests</small></article></div>
         <form id="complaintForm" class="complaint-form"><h3>Submit a complaint</h3><label for="complaintSubject">Subject</label><input id="complaintSubject" maxlength="100" required><label for="complaintMessage">Details</label><textarea id="complaintMessage" maxlength="2000" rows="3" required></textarea><button class="primary-button" type="submit">Send complaint</button><p id="complaintStatus" class="form-message" role="status"></p></form>
+        <section id="adminWalletPanel" class="admin-wallet-panel" hidden>
+          <h3>Admin Wallet & Service Fee Management</h3>
+          <p class="registration-note">Admin के लिए Print Portal की सभी सेवाओं का portal charge हमेशा ₹0 है। Admin wallet से कोई service debit नहीं होगा।</p>
+          <div class="dashboard-grid"><article><span>Admin service charge</span><strong id="adminFeeValue">₹0.00</strong><small>सभी portal services पर</small></article><article><span>Customer accounts</span><strong id="adminCustomerCount">—</strong><small>कुल registered customers</small></article><article><span>Customer wallet ledger total</span><strong id="adminWalletTotal">—</strong><small>Posted ledger balances का योग</small></article></div>
+          <h4>Service fee policy</h4><div id="adminServiceFees" class="admin-fee-list" aria-live="polite"></div>
+          <p class="registration-note">सरकारी/provider शुल्क, SMS लागत और physical printing/material लागत अलग हो सकती है। Customer wallet top-up payment gateway सत्यापन तक बंद है। यह पैनल अभी read-only है; कोई balance adjustment नहीं करता।</p>
+          <p id="adminWalletMessage" class="form-message" role="status"></p>
+        </section>
         <section id="partnerPanel" class="complaint-form" hidden>
           <h3 id="partnerHeading">Partner Management</h3>
           <p id="partnerHelp" class="registration-note">Admin और Distributor के लिए सीमित अधिकारों वाला प्रबंधन।</p>
