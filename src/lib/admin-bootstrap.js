@@ -9,7 +9,7 @@ export async function bootstrapAdmin(request, env, parsedBody = undefined) {
   if (!env.DB) return json({ error: "सेवा उपलब्ध नहीं है।" }, 503);
   if (typeof env.ADMIN_BOOTSTRAP_TOKEN !== "string" || env.ADMIN_BOOTSTRAP_TOKEN.length < 32) return json({ error: "Admin का सुरक्षित प्रारंभिक सेटअप configure नहीं है।" }, 503);
   const ipHash = await sha256Hex(request.headers.get("CF-Connecting-IP") || "unknown");
-  const attempts = await env.DB.prepare("SELECT COUNT(*) AS total FROM login_attempts WHERE mobile='__admin_bootstrap__' AND ip_hash=? AND julianday(attempted_at)>=julianday('now','-1 hour')").bind(ipHash).first();
+  const attempts = await env.DB.prepare("SELECT COUNT(*) AS total FROM login_attempts WHERE mobile='__admin_bootstrap__' AND ip_hash=? AND succeeded=0 AND julianday(attempted_at)>=julianday('now','-1 hour')").bind(ipHash).first();
   if ((attempts?.total || 0) >= 5) return json({ error: "बहुत अधिक प्रयास हुए। एक घंटे बाद फिर कोशिश करें।" }, 429);
   const body = parsedBody === undefined ? await request.json().catch(() => null) : parsedBody;
   const token = request.headers.get("X-Admin-Bootstrap-Token") || "";
