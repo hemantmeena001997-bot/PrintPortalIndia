@@ -2,7 +2,7 @@ export async function getAdminWalletOverview(env) {
   const [services, customers, wallet] = await Promise.all([
     env.DB.prepare("SELECT service_code, display_name, admin_portal_fee_paise, external_cost_note FROM service_catalog WHERE enabled=1 ORDER BY display_name").all(),
     env.DB.prepare("SELECT COUNT(*) AS total FROM customers WHERE role='customer'").first(),
-    env.DB.prepare("SELECT COALESCE(SUM(amount_paise),0) AS total FROM wallet_ledger WHERE status='posted'").first()
+    env.DB.prepare("SELECT COALESCE(SUM(amount_paise),0) AS total FROM wallet_ledger").first()
   ]);
   const rows = services.results || [];
   // The database constraint enforces admin_portal_fee_paise = 0; fail closed if schema/data drift.
