@@ -7,8 +7,16 @@ test("rejects invalid Aadhaar input", async () => {
   assert.equal(result.status, 400);
 });
 
-test("fails closed when no authorized provider is configured", async () => {
+test("fails closed when no authorized no-OTP provider is configured", async () => {
   const result = await lookupPanByAadhaar({}, "123456789012");
   assert.equal(result.status, 503);
-  assert.equal(result.body.code, "PAN_PROVIDER_NOT_CONFIGURED");
+  assert.equal(result.body.code, "PAN_NO_OTP_PROVIDER_NOT_AUTHORIZED");
+});
+
+test("does not call provider without explicit no-OTP authorization", async () => {
+  const result = await lookupPanByAadhaar({
+    PAN_PROVIDER_URL: "https://provider.example/lookup",
+    PAN_PROVIDER_API_KEY: "test-key"
+  }, "123456789012", "customer-1");
+  assert.equal(result.status, 503);
 });
