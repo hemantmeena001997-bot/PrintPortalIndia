@@ -13,7 +13,7 @@ async function setupPartnerPanel(customer){
  panel.hidden=false;
  const type=document.querySelector("#partnerType"),parent=document.querySelector("#partnerParent");
  if(customer.role!=="admin"){type.value="retailer";type.disabled=true;document.querySelector("#partnerHeading").textContent="My Retailers";document.querySelector("#partnerHelp").textContent="आप केवल अपने Distributor खाते के Retailers बना और manage कर सकते हैं।";parent.disabled=true;}
- else document.querySelector("#partnerHeading").textContent="Admin — Distributors & Retailers";
+ else {document.querySelector("#partnerHeading").textContent="Admin — Distributors & Retailers";parent.required=false;type.addEventListener("change",()=>{parent.required=type.value==="retailer";});}
  async function refresh(){
   const data=await api("/api/partners");const list=document.querySelector("#partnerList");list.replaceChildren();
   const distributors=data.partners.filter(p=>p.partner_type==="distributor");
