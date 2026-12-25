@@ -9,7 +9,7 @@ export async function getAdminWalletOverview(env) {
   if (rows.some(row => row.admin_portal_fee_paise !== 0)) {
     return null;
   }
-  return Response.json({
+  return {
     admin_service_fee_paise: 0,
     customer_count: customers?.total || 0,
     customer_wallet_total_paise: wallet?.total || 0,
