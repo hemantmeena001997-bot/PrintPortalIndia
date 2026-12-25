@@ -1,5 +1,5 @@
 import { validMobile } from "./security.js";
-const json = (data, status = 200) => Response.json(data, { status });
+const json = (data, status = 200) => Response.json(data, { status, headers: { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Cache-Control": "no-store" } });
 async function readBoundedJson(request) {
   if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json") || !request.body) return null;
   const reader = request.body.getReader();
