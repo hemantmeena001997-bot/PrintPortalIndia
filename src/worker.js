@@ -14,10 +14,25 @@ function reply(data, status = 200) {
 }
 
 async function readJson(request) {
-  const type = request.headers.get("Content-Type") || "";
-  const length = Number(request.headers.get("Content-Length") || 0);
-  if (!type.includes("application/json") || length > 16384) return null;
-  return request.json().catch(() => null);
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json") || !request.body) return null;
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 16384) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
 }
 
 async function api(request, env) {
@@ -33,7 +48,9 @@ async function api(request, env) {
     const body = await readJson(request);
     if (!body) return reply({ error: "अमान्य अनुरोध।" }, 400);
     const result = await login(new Request(request, { body: JSON.stringify(body) }), env);
-    return new Response(result.body, { status: result.status, headers: { ...SECURITY_HEADERS, ...Object.fromEntries(result.headers) } });
+    const headers = new Headers(SECURITY_HEADERS);
+    for (const [key, value] of result.headers) headers.append(key, value);
+    return new Response(result.body, { status: result.status, headers });
   }
 
   if (request.method === "GET" && url.pathname === "/api/me") {
