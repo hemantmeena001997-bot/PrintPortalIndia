@@ -1,5 +1,5 @@
 import { derivePasswordHash, randomHex, safeEqualHex, sha256Hex, validMobile } from "./security.js";
-const json = (data, status = 200) => Response.json(data, { status });
+const json = (data, status = 200) => Response.json(data, { status, headers: { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY", "Cache-Control": "no-store" } });
 export async function adminBootstrapStatus(env) {
   if (!env.DB) return json({ available: false }, 503);
   const row = await env.DB.prepare("SELECT COUNT(*) AS total FROM customers WHERE role='admin'").first();
