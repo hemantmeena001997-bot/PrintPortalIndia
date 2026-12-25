@@ -87,7 +87,7 @@ async function api(request, env) {
     if (!body || typeof body.aadhaar !== "string" || body.consent !== true) {
       return reply({ error: "Aadhaar lookup के लिए सही नंबर और स्पष्ट सहमति आवश्यक है।" }, 400);
     }
-    const result = await lookupPanByAadhaar(env, body.aadhaar.trim());
+    const result = await lookupPanByAadhaar(env, body.aadhaar.trim(), session.customer_id);
     return reply(result.body, result.status);
   }
 
