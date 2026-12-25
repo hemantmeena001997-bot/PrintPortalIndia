@@ -61,7 +61,9 @@ async function api(request, env) {
 
   if (request.method === "POST" && url.pathname === "/api/logout") {
     const result = await logout(request, env);
-    return new Response(result.body, { status: result.status, headers: { ...SECURITY_HEADERS, ...Object.fromEntries(result.headers) } });
+    const headers = new Headers(SECURITY_HEADERS);
+    for (const [key, value] of result.headers) headers.append(key, value);
+    return new Response(result.body, { status: result.status, headers });
   }
 
   const session = await getSession(request, env, request.method !== "GET");
