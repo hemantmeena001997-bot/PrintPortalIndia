@@ -14,9 +14,26 @@ if(adminBootstrapForm){
  });
 }
 const loginForm=document.querySelector("#loginForm"),loginMessage=document.querySelector("#loginMessage"),dashboard=document.querySelector("#customerDashboard");
+const accountPanel=document.querySelector("#account"),accountHomeMarker=document.createComment("account-panel-original-position");
+if(accountPanel&&accountPanel.parentNode)accountPanel.parentNode.insertBefore(accountHomeMarker,accountPanel);
+function arrangeAdminLayout(customer){
+ if(!accountPanel)return;
+ const heading=accountPanel.querySelector(":scope > div h2");
+ if(customer.role==="admin"){
+  if(heading)heading.textContent="Admin Dashboard";
+  accountPanel.classList.add("admin-dashboard-top");
+  const main=document.querySelector("main");
+  if(main&&accountPanel.parentNode!==main)main.insertBefore(accountPanel,main.firstChild);
+  else if(main&&accountPanel!==main.firstElementChild)main.insertBefore(accountPanel,main.firstChild);
+ }else{
+  if(heading)heading.textContent="My Account";
+  accountPanel.classList.remove("admin-dashboard-top");
+  if(accountHomeMarker.parentNode)accountHomeMarker.parentNode.insertBefore(accountPanel,accountHomeMarker.nextSibling);
+ }
+}
 function csrf(){const item=document.cookie.split("; ").find(x=>x.startsWith("__Host-ppi_csrf="));return item?decodeURIComponent(item.split("=").slice(1).join("=")):"";}
 async function api(path,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(options.method&&options.method!=="GET")headers["X-CSRF-Token"]=csrf();const response=await fetch(path,{...options,headers,credentials:"same-origin"});const data=await response.json().catch(()=>({error:"Server response समझ नहीं आया।"}));if(!response.ok)throw new Error(data.error||"Request असफल हुआ।");return data;}
-async function loadDashboard(customer){document.querySelector("#customerMobile").textContent=customer.mobile;const [wallet,orders,complaints]=await Promise.all([api("/api/wallet"),api("/api/orders"),api("/api/complaints")]);document.querySelector("#walletBalance").textContent="₹"+(wallet.balance_paise/100).toFixed(2);document.querySelector("#orderCount").textContent=orders.orders.length;document.querySelector("#complaintCount").textContent=complaints.complaints.length;dashboard.hidden=false;loginForm.hidden=true;setupPartnerPanel(customer);setupAdminWalletPanel(customer);}
+async function loadDashboard(customer){document.querySelector("#customerMobile").textContent=customer.mobile;const [wallet,orders,complaints]=await Promise.all([api("/api/wallet"),api("/api/orders"),api("/api/complaints")]);document.querySelector("#walletBalance").textContent="₹"+(wallet.balance_paise/100).toFixed(2);document.querySelector("#orderCount").textContent=orders.orders.length;document.querySelector("#complaintCount").textContent=complaints.complaints.length;dashboard.hidden=false;loginForm.hidden=true;arrangeAdminLayout(customer);setupPartnerPanel(customer);setupAdminWalletPanel(customer);}
 if(loginForm){loginForm.addEventListener("submit",async event=>{event.preventDefault();loginMessage.textContent="लॉगिन जाँच रहे हैं…";const mobile=document.querySelector("#mobile").value.trim(),password=document.querySelector("#password").value;try{const result=await api("/api/login",{method:"POST",body:JSON.stringify({mobile,password})});await loadDashboard(result.customer);loginMessage.textContent="";document.querySelector("#password").value="";}catch(error){loginMessage.textContent=error.message;}});}
 
 async function setupPartnerPanel(customer){
@@ -68,7 +85,7 @@ async function setupAdminWalletPanel(customer){
  }catch(error){message.textContent=error.message;}
 }
 
-const logoutButton=document.querySelector("#logoutButton");if(logoutButton)logoutButton.addEventListener("click",async()=>{logoutButton.disabled=true;try{await api("/api/logout",{method:"POST",body:"{}"});dashboard.hidden=true;loginForm.hidden=false;}catch(error){alert(error.message);}finally{logoutButton.disabled=false;}});
+const logoutButton=document.querySelector("#logoutButton");if(logoutButton)logoutButton.addEventListener("click",async()=>{logoutButton.disabled=true;try{await api("/api/logout",{method:"POST",body:"{}"});dashboard.hidden=true;loginForm.hidden=false;arrangeAdminLayout({role:"customer"});}catch(error){alert(error.message);}finally{logoutButton.disabled=false;}});
 const complaintForm=document.querySelector("#complaintForm");if(complaintForm)complaintForm.addEventListener("submit",async event=>{event.preventDefault();const status=document.querySelector("#complaintStatus");status.textContent="भेज रहे हैं…";try{await api("/api/complaints",{method:"POST",body:JSON.stringify({subject:document.querySelector("#complaintSubject").value,message:document.querySelector("#complaintMessage").value})});status.textContent="शिकायत दर्ज हो गई।";complaintForm.reset();const data=await api("/api/complaints");document.querySelector("#complaintCount").textContent=data.complaints.length;}catch(error){status.textContent=error.message;}});
 (async()=>{try{const result=await api("/api/me");await loadDashboard(result.customer);}catch{}})();
 
