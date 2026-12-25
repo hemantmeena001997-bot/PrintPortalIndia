@@ -42,6 +42,14 @@
     </section>
     <section class="account-panel" id="account">
       <div><p class="eyebrow">CUSTOMER ACCOUNT</p><h2>My Account</h2><p class="account-intro">Existing customers can sign in with their registered mobile number and password.</p></div>
+      <form id="adminBootstrapForm" class="login-form" hidden>
+        <h3>Initial Admin Setup</h3>
+        <p class="registration-note">यह एक बार का सुरक्षित Admin setup है। Setup code केवल portal owner के पास होना चाहिए।</p>
+        <label for="adminSetupCode">One-time setup code</label><input id="adminSetupCode" type="password" autocomplete="off" required>
+        <label for="adminMobile">Admin mobile number</label><input id="adminMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required>
+        <label for="adminPassword">Create password (minimum 12 characters)</label><input id="adminPassword" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+        <button class="primary-button" type="submit">Create Admin account →</button><p id="adminSetupMessage" class="form-message" role="status" aria-live="polite"></p>
+      </form>
       <form id="loginForm" class="login-form">
         <label for="mobile">Mobile number</label><input id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="username" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" required>
         <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="1" maxlength="256" placeholder="Your password" required>
