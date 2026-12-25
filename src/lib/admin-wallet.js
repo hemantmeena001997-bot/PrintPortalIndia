@@ -7,7 +7,7 @@ export async function getAdminWalletOverview(env) {
   const rows = services.results || [];
   // The database constraint enforces admin_portal_fee_paise = 0; fail closed if schema/data drift.
   if (rows.some(row => row.admin_portal_fee_paise !== 0)) {
-    return Response.json({ error: "Admin service-fee policy verification failed." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return null;
   }
   return Response.json({
     admin_service_fee_paise: 0,
@@ -15,5 +15,5 @@ export async function getAdminWalletOverview(env) {
     customer_wallet_total_paise: wallet?.total || 0,
     top_up_enabled: false,
     services: rows.map(row => ({ service_code: row.service_code, display_name: row.display_name, admin_portal_fee_paise: row.admin_portal_fee_paise, external_cost_note: row.external_cost_note }))
-  }, { headers: { "Cache-Control": "no-store" } });
+  };
 }
