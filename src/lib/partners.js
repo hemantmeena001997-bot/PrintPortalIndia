@@ -1,5 +1,24 @@
 import { validMobile } from "./security.js";
 const json = (data, status = 200) => Response.json(data, { status });
+async function readBoundedJson(request) {
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json") || !request.body) return null;
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 16384) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch { return null; }
+}
 async function audit(db, actorId, partnerId, action, details = "") {
   await db.prepare("INSERT INTO partner_audit_log (id,actor_customer_id,partner_id,action,details) VALUES (?,?,?,?,?)")
     .bind(crypto.randomUUID(), actorId, partnerId, action, details.slice(0, 500)).run();
@@ -12,7 +31,7 @@ export async function listPartners(env, actor) {
   return json({ partners: result.results || [] });
 }
 export async function createPartner(request, env, actor) {
-  const body = await request.json().catch(() => null);
+  const body = await readBoundedJson(request);
   const type = body?.partner_type, mobile = body?.mobile;
   const name = typeof body?.business_name === "string" ? body.business_name.trim() : "";
   const contact = typeof body?.contact_person === "string" ? body.contact_person.trim() : "";
@@ -41,7 +60,7 @@ export async function createPartner(request, env, actor) {
   return json({ ok: true, partner_id: id, status: "pending", message: "साझेदार अनुरोध बनाया गया है; Admin approval के बाद सक्रिय होगा।" }, 201);
 }
 export async function updatePartner(request, env, actor, partnerId) {
-  const body = await request.json().catch(() => null);
+  const body = await readBoundedJson(request);
   if (!body || !["active","suspended","closed"].includes(body.status)) return json({ error: "मान्य स्थिति चुनें।" }, 400);
   const partner = await env.DB.prepare("SELECT id,partner_type,parent_partner_id,status FROM partner_profiles WHERE id=?").bind(partnerId).first();
   if (!partner) return json({ error: "Partner नहीं मिला।" }, 404);
