@@ -88,6 +88,13 @@ async function api(request, env) {
       return reply({ error: "Aadhaar lookup के लिए सही नंबर और स्पष्ट सहमति आवश्यक है।" }, 400);
     }
     const result = await lookupPanByAadhaar(env, body.aadhaar.trim(), session.customer_id);
+    // Record outcome only. Aadhaar and PAN values are never written to the audit table.
+    try {
+      await env.DB.prepare("INSERT INTO pan_lookup_audit (id, customer_id, outcome_code, http_status) VALUES (?, ?, ?, ?)")
+        .bind(crypto.randomUUID(), session.customer_id, result.body?.code || (result.status === 200 ? "SUCCESS" : "LOOKUP_FAILED"), result.status).run();
+    } catch {
+      return reply({ error: "सुरक्षा audit सेवा उपलब्ध नहीं है; lookup रोका गया।", code: "PAN_AUDIT_UNAVAILABLE" }, 503);
+    }
     return reply(result.body, result.status);
   }
 
