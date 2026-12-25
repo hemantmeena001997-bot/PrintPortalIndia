@@ -88,10 +88,16 @@ async function api(request, env) {
       return reply({ error: "Aadhaar lookup के लिए सही नंबर और स्पष्ट सहमति आवश्यक है।" }, 400);
     }
     const result = await lookupPanByAadhaar(env, body.aadhaar.trim(), session.customer_id);
-    // Record outcome only. Aadhaar and PAN values are never written to the audit table.
+    // Record only the outcome category; never persist Aadhaar or PAN values.
+    const outcome = result.status === 200 ? "success"
+      : result.status === 404 ? "no_match"
+      : result.status === 428 ? "provider_requires_verification"
+      : result.status === 429 ? "rate_limited"
+      : result.body?.code === "PAN_PROVIDER_CONNECTION_FAILED" ? "connection_error"
+      : "provider_error";
     try {
-      await env.DB.prepare("INSERT INTO pan_lookup_audit (id, customer_id, outcome_code, http_status) VALUES (?, ?, ?, ?)")
-        .bind(crypto.randomUUID(), session.customer_id, result.body?.code || (result.status === 200 ? "SUCCESS" : "LOOKUP_FAILED"), result.status).run();
+      await env.DB.prepare("INSERT INTO pan_lookup_audit (id, customer_id, outcome) VALUES (?, ?, ?)")
+        .bind(crypto.randomUUID(), session.customer_id, outcome).run();
     } catch {
       return reply({ error: "सुरक्षा audit सेवा उपलब्ध नहीं है; lookup रोका गया।", code: "PAN_AUDIT_UNAVAILABLE" }, 503);
     }
