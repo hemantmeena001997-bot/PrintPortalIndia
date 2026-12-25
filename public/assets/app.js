@@ -145,7 +145,7 @@ if(panLookupForm){
   const status=document.querySelector("#panLookupStatus"), result=document.querySelector("#panLookupResult");
   const aadhaar=document.querySelector("#panAadhaar").value.trim();
   result.hidden=true;result.textContent="";
-  if(!/^\\d{12}$/.test(aadhaar)){status.textContent="12 अंकों का सही Aadhaar नंबर दर्ज करें।";return;}
+  if(!/^\d{12}$/.test(aadhaar)){status.textContent="12 अंकों का सही Aadhaar नंबर दर्ज करें।";return;}
   if(!document.querySelector("#panLookupConsent").checked){status.textContent="पहले अपनी सहमति दें।";return;}
   const button=panLookupForm.querySelector("button[type=submit]");button.disabled=true;status.textContent="अधिकृत प्रदाता से lookup जाँच रहे हैं…";
   try{
