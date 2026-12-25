@@ -24,6 +24,9 @@ async function audit(db, actorId, partnerId, action, details = "") {
     .bind(crypto.randomUUID(), actorId, partnerId, action, details.slice(0, 500)).run();
 }
 export async function listPartners(env, actor) {
+  if (actor.role !== "admin" && (actor.partner_type !== "distributor" || actor.partner_status !== "active")) {
+    return json({ error: "Partner सूची देखने का अधिकार केवल Admin या सक्रिय Distributor को है।" }, 403);
+  }
   const query = actor.role === "admin"
     ? "SELECT p.id,p.partner_type,p.parent_partner_id,p.business_name,p.contact_person,p.status,p.created_at,c.mobile FROM partner_profiles p JOIN customers c ON c.id=p.customer_id ORDER BY p.created_at DESC LIMIT 500"
     : "SELECT p.id,p.partner_type,p.parent_partner_id,p.business_name,p.contact_person,p.status,p.created_at,c.mobile FROM partner_profiles p JOIN customers c ON c.id=p.customer_id WHERE p.parent_partner_id=(SELECT id FROM partner_profiles WHERE customer_id=? AND partner_type='distributor') ORDER BY p.created_at DESC LIMIT 500";
@@ -39,6 +42,7 @@ export async function createPartner(request, env, actor) {
     return json({ error: "साझेदार का प्रकार, 10 अंकों का मोबाइल और व्यवसाय का नाम सही भरें।" }, 400);
   let parentId = null;
   if (actor.role === "admin") {
+    if (type === "retailer" && !body.parent_partner_id) return json({ error: "Retailer को किसी सक्रिय Distributor से जोड़ना आवश्यक है।" }, 400);
     if (type === "retailer" && body.parent_partner_id) {
       const parent = await env.DB.prepare("SELECT id,partner_type,status FROM partner_profiles WHERE id=?").bind(String(body.parent_partner_id)).first();
       if (!parent || parent.partner_type !== "distributor" || parent.status !== "active") return json({ error: "Retailer के लिए सक्रिय Distributor चुनें।" }, 400);
