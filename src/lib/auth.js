@@ -35,7 +35,7 @@ export async function login(request, env) {
   }
 
   const customer = await env.DB.prepare(
-    "SELECT id,mobile,password_hash,password_salt,status,role FROM customers WHERE mobile=? LIMIT 1"
+    "SELECT c.id,c.mobile,c.password_hash,c.password_salt,c.status,c.role,p.id AS partner_id,p.partner_type,p.status AS partner_status FROM customers c LEFT JOIN partner_profiles p ON p.customer_id=c.id WHERE c.mobile=? LIMIT 1"
   ).bind(mobile).first();
 
   let valid = false;
@@ -57,7 +57,7 @@ export async function login(request, env) {
   const headers = new Headers();
   headers.append("Set-Cookie", cookie(SESSION_COOKIE, sessionToken, SESSION_DAYS * 86400, true));
   headers.append("Set-Cookie", cookie(CSRF_COOKIE, csrfToken, SESSION_DAYS * 86400, false));
-  return json({ customer: { id: customer.id, mobile: customer.mobile, role: customer.role } }, 200, headers);
+  return json({ customer: { id: customer.id, mobile: customer.mobile, role: customer.role, partner_id: customer.partner_id, partner_type: customer.partner_type, partner_status: customer.partner_status } }, 200, headers);
 }
 
 export async function getSession(request, env, requireCsrf = false) {
