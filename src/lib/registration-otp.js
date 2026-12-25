@@ -157,3 +157,36 @@ export async function completeRegistration(request, env) {
     throw error;
   }
 }
+
+export async function checkDiotpAccount(env) {
+  if (!env.DB) return json({ error: "सेवा उपलब्ध नहीं है।" }, 503);
+  if (!env.DIOTP_API_KEY) return json({ ok: false, configured: false, message: "DiOTP Secret configure नहीं है।" }, 503);
+  try {
+    const response = await fetch(providerUrl + "/me", {
+      method: "GET",
+      headers: { Authorization: `Bearer ${env.DIOTP_API_KEY}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(10000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) return json({ ok: false, configured: true, valid_key: false, message: "DiOTP API key अमान्य या revoke हो चुकी है।" }, 502);
+    if (!response.ok || !data?.client || !["trial", "pending_review", "live", "suspended"].includes(data.client.status)) {
+      return json({ ok: false, configured: true, valid_key: false, message: "DiOTP account status सत्यापित नहीं हो सका।" }, 502);
+    }
+    return json({
+      ok: true, configured: true, valid_key: true,
+      account_status: data.client.status,
+      account_name: typeof data.client.name === "string" ? data.client.name.slice(0, 80) : null,
+      key_name: typeof data.key?.name === "string" ? data.key.name.slice(0, 80) : null,
+      can_send_to_any_number: data.client.status === "live",
+      message: data.client.status === "live"
+        ? "DiOTP key सही है और account Live है।"
+        : data.client.status === "trial"
+          ? "DiOTP key सही है; account Test Mode में है। केवल verified नंबर पर test OTP भेज सकते हैं।"
+          : data.client.status === "pending_review"
+            ? "DiOTP key सही है; Live approval अभी pending है।"
+            : "DiOTP account suspended है; sending बंद है।"
+    });
+  } catch {
+    return json({ ok: false, configured: true, message: "DiOTP से सुरक्षित संपर्क नहीं हो पाया।" }, 502);
+  }
+}
