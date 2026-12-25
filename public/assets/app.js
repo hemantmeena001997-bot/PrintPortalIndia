@@ -56,3 +56,52 @@ async function setupPartnerPanel(customer){
 const logoutButton=document.querySelector("#logoutButton");if(logoutButton)logoutButton.addEventListener("click",async()=>{logoutButton.disabled=true;try{await api("/api/logout",{method:"POST",body:"{}"});dashboard.hidden=true;loginForm.hidden=false;}catch(error){alert(error.message);}finally{logoutButton.disabled=false;}});
 const complaintForm=document.querySelector("#complaintForm");if(complaintForm)complaintForm.addEventListener("submit",async event=>{event.preventDefault();const status=document.querySelector("#complaintStatus");status.textContent="भेज रहे हैं…";try{await api("/api/complaints",{method:"POST",body:JSON.stringify({subject:document.querySelector("#complaintSubject").value,message:document.querySelector("#complaintMessage").value})});status.textContent="शिकायत दर्ज हो गई।";complaintForm.reset();const data=await api("/api/complaints");document.querySelector("#complaintCount").textContent=data.complaints.length;}catch(error){status.textContent=error.message;}});
 (async()=>{try{const result=await api("/api/me");await loadDashboard(result.customer);}catch{}})();
+
+
+// DiOTP-backed customer registration: OTP values are never stored by this portal.
+const registrationForm=document.querySelector("#registrationForm");
+if(registrationForm){
+ let registrationChallenge=null, mobileAtSend=null, verified=false;
+ const message=document.querySelector("#registrationMessage");
+ const sendButton=document.querySelector("#sendRegOtp");
+ const verifyButton=document.querySelector("#verifyRegOtp");
+ const completeButton=document.querySelector("#completeReg");
+ sendButton.addEventListener("click",async()=>{
+  const mobile=document.querySelector("#regMobile").value.trim();
+  if(!/^[6-9][0-9]{9}$/.test(mobile)){message.textContent="सही 10 अंकों का मोबाइल नंबर दर्ज करें।";return;}
+  sendButton.disabled=true;message.textContent="OTP भेज रहे हैं…";
+  try{
+   const result=await api("/api/register/otp/send",{method:"POST",body:JSON.stringify({mobile})});
+   registrationChallenge=result.challenge_id;mobileAtSend=mobile;verified=false;
+   document.querySelector("#regOtpStep").hidden=false;document.querySelector("#regPasswordStep").hidden=true;
+   message.textContent=result.message+" 30 सेकंड बाद ही दोबारा OTP माँग सकते हैं।";
+  }catch(error){message.textContent=error.message;}
+  finally{sendButton.disabled=false;}
+ });
+ verifyButton.addEventListener("click",async()=>{
+  const code=document.querySelector("#regOtp").value.trim();
+  if(!registrationChallenge){message.textContent="पहले OTP मँगाएँ।";return;}
+  verifyButton.disabled=true;message.textContent="OTP सत्यापित कर रहे हैं…";
+  try{
+   const result=await api("/api/register/otp/verify",{method:"POST",body:JSON.stringify({challenge_id:registrationChallenge,code})});
+   verified=true;document.querySelector("#regPasswordStep").hidden=false;message.textContent=result.message;
+  }catch(error){message.textContent=error.message;}
+  finally{verifyButton.disabled=false;}
+ });
+ completeButton.addEventListener("click",async()=>{
+  const password=document.querySelector("#regPassword").value;
+  if(!verified||!registrationChallenge){message.textContent="पहले मोबाइल OTP सत्यापित करें।";return;}
+  if(password.length<12){message.textContent="पासवर्ड कम से कम 12 अक्षर का होना चाहिए।";return;}
+  completeButton.disabled=true;message.textContent="अकाउंट बना रहे हैं…";
+  try{
+   const result=await api("/api/register/complete",{method:"POST",body:JSON.stringify({challenge_id:registrationChallenge,password})});
+   message.textContent=result.message+" अब Login करें।";registrationForm.reset();registrationChallenge=null;mobileAtSend=null;verified=false;
+   document.querySelector("#regOtpStep").hidden=true;document.querySelector("#regPasswordStep").hidden=true;
+  }catch(error){message.textContent=error.message;}
+  finally{completeButton.disabled=false;}
+ });
+ document.querySelector("#regMobile").addEventListener("input",()=>{
+  const current=document.querySelector("#regMobile").value.trim();
+  if(mobileAtSend&&current!==mobileAtSend){registrationChallenge=null;verified=false;document.querySelector("#regOtpStep").hidden=true;document.querySelector("#regPasswordStep").hidden=true;message.textContent="मोबाइल नंबर बदल गया। नया OTP मँगाएँ।";}
+ });
+}
