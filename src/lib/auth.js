@@ -28,7 +28,7 @@ export async function login(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const ipHash = await sha256Hex(ip);
   const attempts = await env.DB.prepare(
-    "SELECT COUNT(*) AS total FROM login_attempts WHERE attempted_at >= datetime('now','-15 minutes') AND (mobile=? OR ip_hash=?)"
+    "SELECT COUNT(*) AS total FROM login_attempts WHERE julianday(attempted_at) >= julianday('now','-15 minutes') AND (mobile=? OR ip_hash=?)"
   ).bind(mobile, ipHash).first();
   if ((attempts?.total || 0) >= 10) {
     return json({ error: "बहुत अधिक प्रयास हुए हैं। 15 मिनट बाद फिर कोशिश करें।" }, 429);
