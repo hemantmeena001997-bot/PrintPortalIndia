@@ -65,7 +65,7 @@ export async function getSession(request, env, requireCsrf = false) {
   if (!token) return null;
   const tokenHash = await sha256Hex(token);
   const session = await env.DB.prepare(
-    "SELECT s.id,s.customer_id,s.csrf_hash,s.expires_at,c.mobile,c.status FROM customer_sessions s JOIN customers c ON c.id=s.customer_id WHERE s.token_hash=? AND s.expires_at > datetime('now') LIMIT 1"
+    "SELECT s.id,s.customer_id,s.csrf_hash,s.expires_at,c.mobile,c.status,c.role,p.id AS partner_id,p.partner_type,p.status AS partner_status FROM customer_sessions s JOIN customers c ON c.id=s.customer_id LEFT JOIN partner_profiles p ON p.customer_id=c.id WHERE s.token_hash=? AND julianday(s.expires_at) > julianday('now') LIMIT 1"
   ).bind(tokenHash).first();
   if (!session || session.status !== "active") return null;
   if (requireCsrf) {
