@@ -3,6 +3,7 @@ import { listPartners, createPartner, updatePartner } from "./lib/partners.js";
 import { adminBootstrapStatus, bootstrapAdmin } from "./lib/admin-bootstrap.js";
 import { sendRegistrationOtp, verifyRegistrationOtp, completeRegistration, checkDiotpAccount } from "./lib/registration-otp.js";
 import { getAdminWalletOverview } from "./lib/admin-wallet.js";
+import { lookupPanByAadhaar } from "./lib/pan-lookup.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -80,6 +81,15 @@ async function api(request, env) {
 
   const session = await getSession(request, env, request.method !== "GET");
   if (!session) return reply({ error: "लॉगिन या सुरक्षा सत्यापन आवश्यक है।" }, 401);
+
+  if (request.method === "POST" && url.pathname === "/api/pan/aadhaar-lookup") {
+    const body = await readJson(request);
+    if (!body || typeof body.aadhaar !== "string" || body.consent !== true) {
+      return reply({ error: "Aadhaar lookup के लिए सही नंबर और स्पष्ट सहमति आवश्यक है।" }, 400);
+    }
+    const result = await lookupPanByAadhaar(env, body.aadhaar.trim());
+    return reply(result.body, result.status);
+  }
 
   if (request.method === "GET" && url.pathname === "/api/admin/wallet") {
     if (session.role !== "admin") return reply({ error: "Admin access आवश्यक है।" }, 403);
