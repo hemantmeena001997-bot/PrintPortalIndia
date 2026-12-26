@@ -24,7 +24,8 @@ const lookupResult=document.querySelector("#panLookupResult");
 function setSignedIn(customer){
   signedIn.hidden=!customer;
   loginForm.hidden=Boolean(customer);
-  document.querySelector("#signedInMobile").textContent=customer?customer.mobile:"";
+  const mobile=customer?.mobile||"";
+  document.querySelector("#signedInMobile").textContent=mobile.length===10?`******${mobile.slice(-4)}`:mobile;
 }
 if(loginForm){
   loginForm.addEventListener("submit",async event=>{
