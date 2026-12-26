@@ -106,7 +106,35 @@
       <div id="customerDashboard" class="customer-dashboard" hidden>
         <div class="dashboard-top"><div><p class="eyebrow">SIGNED IN</p><h3 id="customerMobile"></h3></div><button id="logoutButton" class="secondary-button" type="button">Logout</button></div>
         <div class="dashboard-grid"><article><span>Wallet balance</span><strong id="walletBalance">—</strong><small>Top-up unavailable until verified payment setup</small></article><article><span>Print orders</span><strong id="orderCount">—</strong><small>Recent customer orders</small></article><article><span>Complaints</span><strong id="complaintCount">—</strong><small>Support requests</small></article></div>
+        <form id="orderForm" class="complaint-form">
+          <h3>Place a Print / Service Order</h3>
+          <label for="orderService">Service</label>
+          <select id="orderService" required>
+            <option value="pan">PAN Card Services</option>
+            <option value="pan-epan">e-PAN Download / Reprint</option>
+            <option value="aadhaar-update">Aadhaar Update Guidance</option>
+            <option value="voter-correction">Voter ID Services</option>
+            <option value="dl-ll">Driving Licence / Learner Licence</option>
+            <option value="rajasthan-emitra">Rajasthan e-Mitra Services</option>
+            <option value="jan-aadhaar">Rajasthan Jan Aadhaar</option>
+            <option value="land-records">Land Records / Jamabandi</option>
+            <option value="gst-registration">GST Registration & Returns</option>
+            <option value="udyam-registration">Udyam / MSME Registration</option>
+          </select>
+          <label for="orderDescription">Work details</label><textarea id="orderDescription" maxlength="500" rows="3" placeholder="कौन-सा काम/प्रिंट चाहिए? संवेदनशील Aadhaar/PAN/OTP यहाँ न लिखें।" required></textarea>
+          <label for="orderQuantity">Quantity</label><input id="orderQuantity" type="number" min="1" max="100" value="1" required>
+          <button class="primary-button" type="submit">Submit order request →</button>
+          <p id="orderStatus" class="form-message" role="status" aria-live="polite"></p>
+          <h4>My recent orders</h4><div id="customerOrders" class="admin-fee-list" aria-live="polite"></div>
+          <p class="registration-note">यह अनुरोध है, तत्काल भुगतान/बुकिंग की पुष्टि नहीं। कीमत और उपलब्धता Admin पुष्टि के बाद बताई जाएगी। Aadhaar/PAN नंबर, OTP या दस्तावेज़ इस विवरण में न डालें।</p>
+        </form>
         <form id="complaintForm" class="complaint-form"><h3>Submit a complaint</h3><label for="complaintSubject">Subject</label><input id="complaintSubject" maxlength="100" required><label for="complaintMessage">Details</label><textarea id="complaintMessage" maxlength="2000" rows="3" required></textarea><button class="primary-button" type="submit">Send complaint</button><p id="complaintStatus" class="form-message" role="status"></p></form>
+        <section id="adminOrdersPanel" class="admin-wallet-panel" hidden>
+          <h3>Admin — Order Management</h3>
+          <p class="registration-note">Customer requests देखें, quote तय करें और status update करें। Quote देना अपने-आप payment collect नहीं करता।</p>
+          <p id="adminOrdersMessage" class="form-message" role="status"></p>
+          <div id="adminOrdersList" class="admin-fee-list" aria-live="polite"></div>
+        </section>
         <section id="adminWalletPanel" class="admin-wallet-panel" hidden>
           <h3>Admin Wallet & Service Fee Management</h3>
           <p class="registration-note">Admin के लिए Print Portal की सभी सेवाओं का portal charge हमेशा ₹0 है। Admin wallet से कोई service debit नहीं होगा।</p>
