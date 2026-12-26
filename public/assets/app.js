@@ -33,7 +33,52 @@ function arrangeAdminLayout(customer){
 }
 function csrf(){const item=document.cookie.split("; ").find(x=>x.startsWith("__Host-ppi_csrf="));return item?decodeURIComponent(item.split("=").slice(1).join("=")):"";}
 async function api(path,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(options.method&&options.method!=="GET")headers["X-CSRF-Token"]=csrf();const response=await fetch(path,{...options,headers,credentials:"same-origin"});const data=await response.json().catch(()=>({error:"Server response समझ नहीं आया।"}));if(!response.ok)throw new Error(data.error||"Request असफल हुआ।");return data;}
-async function loadDashboard(customer){document.querySelector("#customerMobile").textContent=customer.mobile;const [wallet,orders,complaints]=await Promise.all([api("/api/wallet"),api("/api/orders"),api("/api/complaints")]);document.querySelector("#walletBalance").textContent="₹"+(wallet.balance_paise/100).toFixed(2);document.querySelector("#orderCount").textContent=orders.orders.length;document.querySelector("#complaintCount").textContent=complaints.complaints.length;dashboard.hidden=false;loginForm.hidden=true;arrangeAdminLayout(customer);setupPartnerPanel(customer);setupAdminWalletPanel(customer);}
+function renderCustomerOrders(orders){
+ const list=document.querySelector("#customerOrders");if(!list)return;list.replaceChildren();
+ if(!orders.length){const empty=document.createElement("p");empty.textContent="अभी कोई ऑर्डर नहीं है।";list.append(empty);return;}
+ for(const order of orders){const row=document.createElement("div");row.className="admin-fee-row";const info=document.createElement("span");info.textContent=order.service_code+" · "+order.description+" · Qty "+order.quantity+" · "+order.status;const amount=document.createElement("strong");amount.textContent=order.quoted_amount_paise===null||order.quoted_amount_paise===undefined?"Quote pending":"₹"+(order.quoted_amount_paise/100).toFixed(2);row.append(info,amount);list.append(row);}
+}
+async function refreshCustomerOrders(){
+ const data=await api("/api/orders");document.querySelector("#orderCount").textContent=data.orders.length;renderCustomerOrders(data.orders);
+}
+function setupOrderForm(customer){
+ const form=document.querySelector("#orderForm");if(!form)return;
+ if(customer.role==="admin"){form.hidden=true;return;}
+ form.hidden=false;
+ form.onsubmit=async event=>{event.preventDefault();const button=form.querySelector("button[type=submit]"),status=document.querySelector("#orderStatus");button.disabled=true;status.textContent="ऑर्डर अनुरोध भेज रहे हैं…";
+  try{const result=await api("/api/orders",{method:"POST",body:JSON.stringify({service_code:document.querySelector("#orderService").value,description:document.querySelector("#orderDescription").value.trim(),quantity:Number(document.querySelector("#orderQuantity").value)})});status.textContent=result.message;form.reset();document.querySelector("#orderQuantity").value="1";await refreshCustomerOrders();}
+  catch(error){status.textContent=error.message;}finally{button.disabled=false;}
+ };
+}
+async function setupAdminOrdersPanel(customer){
+ const panel=document.querySelector("#adminOrdersPanel");if(!panel||customer.role!=="admin")return;
+ panel.hidden=false;const message=document.querySelector("#adminOrdersMessage"),list=document.querySelector("#adminOrdersList");
+ async function refresh(){
+  message.textContent="Orders लोड हो रहे हैं…";const data=await api("/api/orders");list.replaceChildren();
+  if(!data.orders.length){message.textContent="अभी कोई ऑर्डर नहीं है।";return;}
+  message.textContent=data.orders.length+" recent orders";
+  for(const order of data.orders){
+   const card=document.createElement("article");card.className="complaint-form";
+   const heading=document.createElement("strong");heading.textContent=order.service_code+" · "+order.mobile+" · "+order.status;
+   const details=document.createElement("p");details.textContent=order.description+" · Quantity "+order.quantity;
+   const quoteLabel=document.createElement("label");quoteLabel.textContent="Customer quote (₹)";
+   const quote=document.createElement("input");quote.type="number";quote.min="0";quote.max="1000000";quote.step="0.01";quote.placeholder="Enter quote";quote.value=order.quoted_amount_paise===null||order.quoted_amount_paise===undefined?"":(order.quoted_amount_paise/100).toFixed(2);
+   const statusLabel=document.createElement("label");statusLabel.textContent="Order status";
+   const select=document.createElement("select");
+   for(const value of ["received","processing","ready","completed","cancelled"])select.add(new Option(value,value));
+   select.value=order.status;
+   const save=document.createElement("button");save.type="button";save.className="primary-button";save.textContent="Save update";
+   const feedback=document.createElement("p");feedback.className="form-message";
+   save.addEventListener("click",async()=>{save.disabled=true;feedback.textContent="Saving…";try{
+    const body={status:select.value};if(quote.value.trim()!==""){const rupees=Number(quote.value);if(!Number.isFinite(rupees)||rupees<0||rupees>1000000)throw new Error("Quote ₹0 से ₹10,00,000 के बीच रखें।");body.quoted_amount_paise=Math.round(rupees*100);}
+    await api("/api/admin/orders/"+order.id,{method:"PATCH",body:JSON.stringify(body)});feedback.textContent="Order update सुरक्षित हुआ।";await refresh();
+   }catch(error){feedback.textContent=error.message;}finally{save.disabled=false;}});
+   card.append(heading,details,quoteLabel,quote,statusLabel,select,save,feedback);list.append(card);
+  }
+ }
+ await refresh();
+}
+async function loadDashboard(customer){document.querySelector("#customerMobile").textContent=customer.mobile;const [wallet,orders,complaints]=await Promise.all([api("/api/wallet"),api("/api/orders"),api("/api/complaints")]);document.querySelector("#walletBalance").textContent="₹"+(wallet.balance_paise/100).toFixed(2);document.querySelector("#orderCount").textContent=orders.orders.length;document.querySelector("#complaintCount").textContent=complaints.complaints.length;renderCustomerOrders(orders.orders);dashboard.hidden=false;loginForm.hidden=true;arrangeAdminLayout(customer);setupOrderForm(customer);setupAdminOrdersPanel(customer);setupPartnerPanel(customer);setupAdminWalletPanel(customer);}
 if(loginForm){loginForm.addEventListener("submit",async event=>{event.preventDefault();loginMessage.textContent="लॉगिन जाँच रहे हैं…";const mobile=document.querySelector("#mobile").value.trim(),password=document.querySelector("#password").value;try{const result=await api("/api/login",{method:"POST",body:JSON.stringify({mobile,password})});await loadDashboard(result.customer);loginMessage.textContent="";document.querySelector("#password").value="";}catch(error){loginMessage.textContent=error.message;}});}
 
 async function setupPartnerPanel(customer){
