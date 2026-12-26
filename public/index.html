@@ -129,6 +129,12 @@
           <p class="registration-note">यह अनुरोध है, तत्काल भुगतान/बुकिंग की पुष्टि नहीं। कीमत और उपलब्धता Admin पुष्टि के बाद बताई जाएगी। Aadhaar/PAN नंबर, OTP या दस्तावेज़ इस विवरण में न डालें।</p>
         </form>
         <form id="complaintForm" class="complaint-form"><h3>Submit a complaint</h3><label for="complaintSubject">Subject</label><input id="complaintSubject" maxlength="100" required><label for="complaintMessage">Details</label><textarea id="complaintMessage" maxlength="2000" rows="3" required></textarea><button class="primary-button" type="submit">Send complaint</button><p id="complaintStatus" class="form-message" role="status"></p></form>
+        <section id="adminComplaintsPanel" class="admin-wallet-panel" hidden>
+          <h3>Admin — Complaint Management</h3>
+          <p class="registration-note">Customer support requests देखें और उनका status update करें।</p>
+          <p id="adminComplaintsMessage" class="form-message" role="status"></p>
+          <div id="adminComplaintsList" class="admin-fee-list" aria-live="polite"></div>
+        </section>
         <section id="adminOrdersPanel" class="admin-wallet-panel" hidden>
           <h3>Admin — Order Management</h3>
           <p class="registration-note">Customer requests देखें, quote तय करें और status update करें। Quote देना अपने-आप payment collect नहीं करता।</p>
