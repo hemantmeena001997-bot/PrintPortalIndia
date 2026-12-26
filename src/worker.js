@@ -1,11 +1,6 @@
 import { getSession, login, logout } from "./lib/auth.js";
-import { listPartners, createPartner, updatePartner } from "./lib/partners.js";
 import { adminBootstrapStatus, bootstrapAdmin } from "./lib/admin-bootstrap.js";
-import { sendRegistrationOtp, verifyRegistrationOtp, completeRegistration, checkDiotpAccount } from "./lib/registration-otp.js";
-import { getAdminWalletOverview } from "./lib/admin-wallet.js";
 import { lookupPanByAadhaar } from "./lib/pan-lookup.js";
-import { listOrders, createOrder, updateOrder } from "./lib/orders.js";
-import { listComplaints, createComplaint, updateComplaint } from "./lib/complaints.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -44,20 +39,17 @@ async function readJson(request) {
 async function api(request, env) {
   if (!env.DB) return reply({ error: "सेवा अस्थायी रूप से उपलब्ध नहीं है।" }, 503);
   const url = new URL(request.url);
+
   if (request.method === "GET" && url.pathname === "/api/health") {
-    return reply({ status: "ok", service: "PrintPortalIndia API" });
+    return reply({ status: "ok", service: "PrintPortalIndia PAN Lookup" });
   }
-  if (request.method === "GET" && url.pathname === "/api/admin/bootstrap/status") return await adminBootstrapStatus(env);
+  if (request.method === "GET" && url.pathname === "/api/admin/bootstrap/status") {
+    return await adminBootstrapStatus(env);
+  }
   if (request.method === "POST" && url.pathname === "/api/admin/bootstrap") {
     const body = await readJson(request);
     if (!body) return reply({ error: "अमान्य अनुरोध।" }, 400);
     return await bootstrapAdmin(request, env, body);
-  }
-  if (request.method === "POST" && url.pathname === "/api/register/otp/send") return await sendRegistrationOtp(request, env);
-  if (request.method === "POST" && url.pathname === "/api/register/otp/verify") return await verifyRegistrationOtp(request, env);
-  if (request.method === "POST" && url.pathname === "/api/register/complete") return await completeRegistration(request, env);
-  if (request.method === "POST" && url.pathname === "/api/register") {
-    return reply({ error: "मोबाइल नंबर का सुरक्षित सत्यापन अभी चालू नहीं है। अकाउंट रजिस्ट्रेशन फिलहाल उपलब्ध नहीं है।" }, 503);
   }
   if (request.method === "POST" && url.pathname === "/api/login") {
     const body = await readJson(request);
@@ -67,13 +59,11 @@ async function api(request, env) {
     for (const [key, value] of result.headers) headers.append(key, value);
     return new Response(result.body, { status: result.status, headers });
   }
-
   if (request.method === "GET" && url.pathname === "/api/me") {
     const session = await getSession(request, env);
     if (!session) return reply({ error: "कृपया लॉगिन करें।" }, 401);
-    return reply({ customer: { id: session.customer_id, mobile: session.mobile, role: session.role, partner_type: session.partner_type, partner_status: session.partner_status } });
+    return reply({ customer: { id: session.customer_id, mobile: session.mobile, role: session.role } });
   }
-
   if (request.method === "POST" && url.pathname === "/api/logout") {
     const result = await logout(request, env);
     const headers = new Headers(SECURITY_HEADERS);
@@ -81,16 +71,14 @@ async function api(request, env) {
     return new Response(result.body, { status: result.status, headers });
   }
 
-  const session = await getSession(request, env, request.method !== "GET");
-  if (!session) return reply({ error: "लॉगिन या सुरक्षा सत्यापन आवश्यक है।" }, 401);
-
   if (request.method === "POST" && url.pathname === "/api/pan/aadhaar-lookup") {
+    const session = await getSession(request, env, true);
+    if (!session) return reply({ error: "PAN lookup के लिए पहले login करें।" }, 401);
     const body = await readJson(request);
     if (!body || typeof body.aadhaar !== "string" || body.consent !== true) {
       return reply({ error: "Aadhaar lookup के लिए सही नंबर और स्पष्ट सहमति आवश्यक है।" }, 400);
     }
     const result = await lookupPanByAadhaar(env, body.aadhaar.trim(), session.customer_id);
-    // Record only the outcome category; never persist Aadhaar or PAN values.
     const outcome = result.status === 200 ? "success"
       : result.status === 404 ? "no_match"
       : result.status === 428 ? "provider_requires_verification"
@@ -106,37 +94,6 @@ async function api(request, env) {
     return reply(result.body, result.status);
   }
 
-  if (request.method === "GET" && url.pathname === "/api/admin/wallet") {
-    if (session.role !== "admin") return reply({ error: "Admin access आवश्यक है।" }, 403);
-    const overview = await getAdminWalletOverview(env);
-    return overview ? reply(overview) : reply({ error: "Admin service-fee policy verification failed." }, 503);
-  }
-
-  if (request.method === "GET" && url.pathname === "/api/admin/diotp/status") {
-    if (session.role !== "admin") return reply({ error: "Admin access आवश्यक है।" }, 403);
-    return await checkDiotpAccount(env);
-  }
-
-  if (request.method === "GET" && url.pathname === "/api/partners") return await listPartners(env, session);
-  if (request.method === "POST" && url.pathname === "/api/partners") return await createPartner(request, env, session);
-  const partnerMatch = url.pathname.match(/^\/api\/partners\/([a-f0-9-]{36})$/i);
-  if (request.method === "PATCH" && partnerMatch) return await updatePartner(request, env, session, partnerMatch[1]);
-
-  if (request.method === "GET" && url.pathname === "/api/wallet") {
-    const row = await env.DB.prepare("SELECT COALESCE(SUM(amount_paise),0) AS balance_paise FROM wallet_ledger WHERE customer_id=?")
-      .bind(session.customer_id).first();
-    return reply({ balance_paise: row?.balance_paise || 0, top_up_enabled: false });
-  }
-  if (request.method === "GET" && url.pathname === "/api/orders") return await listOrders(env, session);
-  if (request.method === "POST" && url.pathname === "/api/orders") return await createOrder(request, env, session);
-  const orderId = url.pathname.startsWith("/api/admin/orders/") ? url.pathname.slice("/api/admin/orders/".length) : "";
-  const orderMatch = /^[a-f0-9-]{36}$/i.test(orderId) ? [null, orderId] : null;
-  if (request.method === "PATCH" && orderMatch) return await updateOrder(request, env, session, orderMatch[1]);
-  if (request.method === "GET" && url.pathname === "/api/complaints") return await listComplaints(env, session);
-  if (request.method === "POST" && url.pathname === "/api/complaints") return await createComplaint(request, env, session);
-  const complaintId = url.pathname.startsWith("/api/admin/complaints/") ? url.pathname.slice("/api/admin/complaints/".length) : "";
-  const complaintMatch = /^[a-f0-9-]{36}$/i.test(complaintId) ? [null, complaintId] : null;
-  if (request.method === "PATCH" && complaintMatch) return await updateComplaint(request, env, session, complaintMatch[1]);
   return reply({ error: "यह API मार्ग उपलब्ध नहीं है।" }, 404);
 }
 
