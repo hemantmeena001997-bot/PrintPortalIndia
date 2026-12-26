@@ -10,31 +10,28 @@ test("rejects malformed Aadhaar input", async () => {
   }
 });
 
-test("accepts a checksum-valid synthetic Aadhaar value for validation", async () => {
-  const result = await lookupPanByAadhaar({}, "234567890125", "customer-1");
-  assert.equal(result.status, 503);
-  assert.equal(result.body.code, "PAN_NO_OTP_PROVIDER_NOT_AUTHORIZED");
-});
-
-test("fails closed unless no-OTP use is explicitly authorized", async () => {
+test("fails closed because Aadhaar OTP verification is not integrated", async () => {
   const result = await lookupPanByAadhaar({
     PAN_PROVIDER_URL: "https://provider.example/lookup",
-    PAN_PROVIDER_API_KEY: "test-key"
+    PAN_PROVIDER_API_KEY: "test-key",
+    PAN_PROVIDER_NO_OTP_AUTHORIZED: "true"
   }, "234567890125", "customer-1");
   assert.equal(result.status, 503);
-  assert.equal(result.body.code, "PAN_NO_OTP_PROVIDER_NOT_AUTHORIZED");
+  assert.equal(result.body.code, "AADHAAR_OTP_PROVIDER_NOT_CONFIGURED");
 });
 
-test("does not call provider when no-OTP authorization is absent", async () => {
+test("never sends Aadhaar to a PAN provider before holder OTP verification exists", async () => {
   const originalFetch = globalThis.fetch;
   let called = false;
   globalThis.fetch = async () => { called = true; throw new Error("must not call"); };
   try {
     const result = await lookupPanByAadhaar({
       PAN_PROVIDER_URL: "https://provider.example/lookup",
-      PAN_PROVIDER_API_KEY: "test-key"
+      PAN_PROVIDER_API_KEY: "test-key",
+      PAN_PROVIDER_NO_OTP_AUTHORIZED: "true"
     }, "234567890125", "customer-1");
     assert.equal(result.status, 503);
+    assert.equal(result.body.code, "AADHAAR_OTP_PROVIDER_NOT_CONFIGURED");
     assert.equal(called, false);
   } finally { globalThis.fetch = originalFetch; }
 });
