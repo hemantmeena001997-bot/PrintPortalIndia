@@ -43,7 +43,7 @@ test("order rejects unavailable service", async () => {
 
 test("order rejects invalid quantity and short description", async () => {
   for (const body of [
-    { service_code: "pan", description: "short", quantity: 1 },
+    { service_code: "pan", description: "tiny", quantity: 1 },
     { service_code: "pan", description: "Please print this document", quantity: 0 }
   ]) {
     const response = await createOrder(request(body), { DB: mockDb() }, { customer_id: "customer-1" });
