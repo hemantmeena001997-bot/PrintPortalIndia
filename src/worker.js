@@ -128,7 +128,7 @@ async function api(request, env) {
   }
   if (request.method === "GET" && url.pathname === "/api/orders") return await listOrders(env, session);
   if (request.method === "POST" && url.pathname === "/api/orders") return await createOrder(request, env, session);
-  const orderMatch = url.pathname.match(/^\\/api\\/admin\\/orders\\/([a-f0-9-]{36})$/i);
+  const orderMatch = url.pathname.match(/^\/api\/admin\/orders\/([a-f0-9-]{36})$/i);
   if (request.method === "PATCH" && orderMatch) return await updateOrder(request, env, session, orderMatch[1]);
   if (request.method === "GET" && url.pathname === "/api/complaints") {
     const result = await env.DB.prepare("SELECT id,subject,message,status,created_at FROM complaints WHERE customer_id=? ORDER BY created_at DESC LIMIT 25")
