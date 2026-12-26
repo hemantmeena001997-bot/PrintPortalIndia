@@ -24,9 +24,12 @@ export async function lookupPanByAadhaar(env, aadhaar, customerId) {
   if (typeof aadhaar !== "string" || !/^[2-9]\d{11}$/.test(aadhaar) || !hasValidAadhaarChecksum(aadhaar)) {
     return { status: 400, body: { error: "कृपया सही 12 अंकों का Aadhaar नंबर दर्ज करें।", code: "INVALID_AADHAAR" } };
   }
-  if (env.PAN_PROVIDER_NO_OTP_AUTHORIZED !== "true") {
-    return { status: 503, body: { error: "बिना OTP lookup के लिए अधिकृत provider की लिखित अनुमति और configuration आवश्यक है।", code: "PAN_NO_OTP_PROVIDER_NOT_AUTHORIZED" } };
-  }
+  // Aadhaar OTP verification is not implemented yet. Never allow a configuration
+  // flag to bypass the holder-verification requirement or send Aadhaar to a PAN API.
+  return { status: 503, body: {
+    error: "Aadhaar OTP सत्यापन सेवा अभी integrate नहीं हुई है। सत्यापन के बिना PAN lookup बंद है।",
+    code: "AADHAAR_OTP_PROVIDER_NOT_CONFIGURED"
+  } };
   if (!env.PAN_PROVIDER_URL || !env.PAN_PROVIDER_API_KEY) {
     return { status: 503, body: { error: "अधिकृत PAN डेटा प्रदाता अभी कॉन्फ़िगर नहीं है।", code: "PAN_PROVIDER_NOT_CONFIGURED" } };
   }
