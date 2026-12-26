@@ -12,7 +12,6 @@ const VERHOEFF_P = [
   [9,4,5,3,1,2,6,8,7,0], [4,2,8,6,5,7,3,9,0,1],
   [2,7,9,3,8,0,6,4,1,5], [7,0,4,6,9,1,3,2,5,8]
 ];
-
 function hasValidAadhaarChecksum(value) {
   let checksum = 0;
   for (let i = 0; i < value.length; i++) {
@@ -21,9 +20,8 @@ function hasValidAadhaarChecksum(value) {
   }
   return checksum === 0;
 }
-
 export async function lookupPanByAadhaar(env, aadhaar, customerId) {
-  if (typeof aadhaar !== "string" || !/^[2-9]\\d{11}$/.test(aadhaar) || !hasValidAadhaarChecksum(aadhaar)) {
+  if (typeof aadhaar !== "string" || !/^[2-9]\d{11}$/.test(aadhaar) || !hasValidAadhaarChecksum(aadhaar)) {
     return { status: 400, body: { error: "कृपया सही 12 अंकों का Aadhaar नंबर दर्ज करें।", code: "INVALID_AADHAAR" } };
   }
   if (env.PAN_PROVIDER_NO_OTP_AUTHORIZED !== "true") {
