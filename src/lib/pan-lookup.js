@@ -28,7 +28,7 @@ function hasValidAadhaarChecksum(value) {
  * to a PAN provider based only on portal login or checkbox consent.
  */
 export async function lookupPanByAadhaar(_env, aadhaar, _customerId) {
-  if (typeof aadhaar !== "string" || !/^[2-9]\\d{11}$/.test(aadhaar) || !hasValidAadhaarChecksum(aadhaar)) {
+  if (typeof aadhaar !== "string" || !/^[2-9][0-9]{11}$/.test(aadhaar) || !hasValidAadhaarChecksum(aadhaar)) {
     return {
       status: 400,
       body: {
