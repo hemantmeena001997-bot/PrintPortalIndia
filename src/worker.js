@@ -5,6 +5,7 @@ import { sendRegistrationOtp, verifyRegistrationOtp, completeRegistration, check
 import { getAdminWalletOverview } from "./lib/admin-wallet.js";
 import { lookupPanByAadhaar } from "./lib/pan-lookup.js";
 import { listOrders, createOrder, updateOrder } from "./lib/orders.js";
+import { listComplaints, createComplaint, updateComplaint } from "./lib/complaints.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -131,22 +132,11 @@ async function api(request, env) {
   const orderId = url.pathname.startsWith("/api/admin/orders/") ? url.pathname.slice("/api/admin/orders/".length) : "";
   const orderMatch = /^[a-f0-9-]{36}$/i.test(orderId) ? [null, orderId] : null;
   if (request.method === "PATCH" && orderMatch) return await updateOrder(request, env, session, orderMatch[1]);
-  if (request.method === "GET" && url.pathname === "/api/complaints") {
-    const result = await env.DB.prepare("SELECT id,subject,message,status,created_at FROM complaints WHERE customer_id=? ORDER BY created_at DESC LIMIT 25")
-      .bind(session.customer_id).all();
-    return reply({ complaints: result.results || [] });
-  }
-  if (request.method === "POST" && url.pathname === "/api/complaints") {
-    const body = await readJson(request);
-    if (!body || typeof body.subject !== "string" || typeof body.message !== "string") return reply({ error: "कृपया शिकायत का विषय और विवरण भरें।" }, 400);
-    const subject = body.subject.trim().slice(0, 100);
-    const message = body.message.trim().slice(0, 2000);
-    if (subject.length < 3 || message.length < 10) return reply({ error: "विषय कम से कम 3 और विवरण कम से कम 10 अक्षर का होना चाहिए।" }, 400);
-    const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO complaints (id,customer_id,subject,message) VALUES (?,?,?,?)")
-      .bind(id, session.customer_id, subject, message).run();
-    return reply({ ok: true, id }, 201);
-  }
+  if (request.method === "GET" && url.pathname === "/api/complaints") return await listComplaints(env, session);
+  if (request.method === "POST" && url.pathname === "/api/complaints") return await createComplaint(request, env, session);
+  const complaintId = url.pathname.startsWith("/api/admin/complaints/") ? url.pathname.slice("/api/admin/complaints/".length) : "";
+  const complaintMatch = /^[a-f0-9-]{36}$/i.test(complaintId) ? [null, complaintId] : null;
+  if (request.method === "PATCH" && complaintMatch) return await updateComplaint(request, env, session, complaintMatch[1]);
   return reply({ error: "यह API मार्ग उपलब्ध नहीं है।" }, 404);
 }
 
