@@ -50,6 +50,26 @@ function setupOrderForm(customer){
   catch(error){status.textContent=error.message;}finally{button.disabled=false;}
  };
 }
+async function setupAdminComplaintsPanel(customer){
+ const panel=document.querySelector("#adminComplaintsPanel");if(!panel||customer.role!=="admin")return;
+ panel.hidden=false;const message=document.querySelector("#adminComplaintsMessage"),list=document.querySelector("#adminComplaintsList");
+ async function refresh(){
+  message.textContent="Complaints लोड हो रही हैं…";const data=await api("/api/complaints");list.replaceChildren();
+  if(!data.complaints.length){message.textContent="अभी कोई शिकायत नहीं है।";return;}
+  message.textContent=data.complaints.length+" recent complaints";
+  for(const complaint of data.complaints){
+   const card=document.createElement("article");card.className="complaint-form";
+   const heading=document.createElement("strong");heading.textContent=complaint.subject+" · "+complaint.mobile+" · "+complaint.status;
+   const details=document.createElement("p");details.textContent=complaint.message;
+   const select=document.createElement("select");for(const value of ["open","in_progress","resolved","closed"])select.add(new Option(value,value));select.value=complaint.status;
+   const save=document.createElement("button");save.type="button";save.className="primary-button";save.textContent="Update status";
+   const feedback=document.createElement("p");feedback.className="form-message";
+   save.addEventListener("click",async()=>{save.disabled=true;feedback.textContent="Saving…";try{await api("/api/admin/complaints/"+complaint.id,{method:"PATCH",body:JSON.stringify({status:select.value})});feedback.textContent="Status update सुरक्षित हुआ।";await refresh();}catch(error){feedback.textContent=error.message;}finally{save.disabled=false;}});
+   card.append(heading,details,select,save,feedback);list.append(card);
+  }
+ }
+ await refresh();
+}
 async function setupAdminOrdersPanel(customer){
  const panel=document.querySelector("#adminOrdersPanel");if(!panel||customer.role!=="admin")return;
  panel.hidden=false;const message=document.querySelector("#adminOrdersMessage"),list=document.querySelector("#adminOrdersList");
@@ -78,7 +98,7 @@ async function setupAdminOrdersPanel(customer){
  }
  await refresh();
 }
-async function loadDashboard(customer){document.querySelector("#customerMobile").textContent=customer.mobile;const [wallet,orders,complaints]=await Promise.all([api("/api/wallet"),api("/api/orders"),api("/api/complaints")]);document.querySelector("#walletBalance").textContent="₹"+(wallet.balance_paise/100).toFixed(2);document.querySelector("#orderCount").textContent=orders.orders.length;document.querySelector("#complaintCount").textContent=complaints.complaints.length;renderCustomerOrders(orders.orders);dashboard.hidden=false;loginForm.hidden=true;arrangeAdminLayout(customer);setupOrderForm(customer);setupAdminOrdersPanel(customer);setupPartnerPanel(customer);setupAdminWalletPanel(customer);}
+async function loadDashboard(customer){document.querySelector("#customerMobile").textContent=customer.mobile;const [wallet,orders,complaints]=await Promise.all([api("/api/wallet"),api("/api/orders"),api("/api/complaints")]);document.querySelector("#walletBalance").textContent="₹"+(wallet.balance_paise/100).toFixed(2);document.querySelector("#orderCount").textContent=orders.orders.length;document.querySelector("#complaintCount").textContent=complaints.complaints.length;renderCustomerOrders(orders.orders);dashboard.hidden=false;loginForm.hidden=true;arrangeAdminLayout(customer);setupOrderForm(customer);setupAdminOrdersPanel(customer);setupAdminComplaintsPanel(customer);setupPartnerPanel(customer);setupAdminWalletPanel(customer);}
 if(loginForm){loginForm.addEventListener("submit",async event=>{event.preventDefault();loginMessage.textContent="लॉगिन जाँच रहे हैं…";const mobile=document.querySelector("#mobile").value.trim(),password=document.querySelector("#password").value;try{const result=await api("/api/login",{method:"POST",body:JSON.stringify({mobile,password})});await loadDashboard(result.customer);loginMessage.textContent="";document.querySelector("#password").value="";}catch(error){loginMessage.textContent=error.message;}});}
 
 async function setupPartnerPanel(customer){
