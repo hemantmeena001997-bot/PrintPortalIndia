@@ -14,6 +14,10 @@ Apply migrations in order, including `migrations/0004_single_admin.sql`, before 
 
 Customer registration remains disabled until a real SMS OTP provider is selected, configured and tested. No paid SMS credits or provider account should be purchased without the owner's explicit approval.
 
+## Aadhaar-to-PAN lookup gate
+
+Aadhaar-to-PAN lookup is fail-closed until an authorized Aadhaar authentication/OTP provider and a legally authorized PAN data provider are integrated and tested. A normal portal login, checkbox consent, or mobile SMS OTP is not proof that the person controls the Aadhaar number. The Worker must not send Aadhaar to any PAN provider before holder verification succeeds. The old `PAN_PROVIDER_NO_OTP_AUTHORIZED` flag is intentionally ignored. Do not import or query personal records from the supplied source archive until its origin, license, authorization, and permitted purpose have been verified. See `docs/AADHAAR-PAN-PROVIDER-REQUIREMENTS.md`.
+
 ## Controlled deployment
 
 Production deployment runs only from `setup/modular-foundation` when a commit message includes `[deploy-printportalindia]`. GitHub Actions validates the source and tests before Wrangler deploys the `printportalindia` Worker. Deployment credentials are stored only as repository Actions secrets (`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`).
