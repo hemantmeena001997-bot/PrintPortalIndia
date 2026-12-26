@@ -1,23 +1,24 @@
 # PrintPortalIndia
 
-Free-first, privacy-first digital print services portal.
+A focused, privacy-first portal for one requested service: Aadhaar-to-PAN lookup.
 
-Development branch: `setup/modular-foundation`.
+Development branch: `setup/modular-foundation` (do not develop on `main`).
 
-The portal will guide users to official government services. It will not collect Aadhaar OTPs, store Aadhaar/PAN numbers, fabricate PAN documents, or claim access to private government databases. Original e-PAN PDFs must be retrieved by the PAN holder through the relevant official provider workflow.
+## Scope
 
-## Secure Admin bootstrap
+- Keep only Aadhaar-to-PAN lookup in the active service catalogue.
+- Do not add unrelated government services, wallet, recharge, printing, or other service cards.
+- Admin portal service fee remains zero.
+- The live frontend is served from `public/`; `public/index.html` is the single-service interface.
 
-The first Admin is created through the one-time `/api/admin/bootstrap` endpoint. It is disabled unless the Worker secret `ADMIN_BOOTSTRAP_TOKEN` is configured, and it becomes permanently unavailable after one Admin account exists. The setup token must be a randomly generated value with at least 32 characters and must never be placed in frontend source code. The Admin chooses their mobile number and a password of at least 12 characters in the setup form. A partial unique database index prevents more than one Admin account.
+## Aadhaar-to-PAN safety gate
 
-Apply migrations in order, including `migrations/0004_single_admin.sql`, before deploying the matching Worker code.
+Lookup remains fail-closed until both an authorized Aadhaar-holder authentication provider and a legally authorized PAN data provider are integrated and reviewed. A portal login, checkbox consent, or SMS OTP sent to the portal's own mobile number is not proof of Aadhaar ownership. Never import or query personal records from the supplied source archive until its provenance, license, authorization, and permitted purpose have been independently verified. Do not collect or store Aadhaar OTPs, Aadhaar numbers, or PAN numbers. See `docs/AADHAAR-PAN-PROVIDER-REQUIREMENTS.md`.
 
-Customer registration remains disabled until a real SMS OTP provider is selected, configured and tested. No paid SMS credits or provider account should be purchased without the owner's explicit approval.
+The portal must not expose arbitrary third-party, bulk, or enumeration lookups. Any future lookup must be bound to the authenticated Aadhaar holder and a verified, short-lived provider response.
 
-## Aadhaar-to-PAN lookup gate
+## Admin and deployment
 
-Aadhaar-to-PAN lookup is fail-closed until an authorized Aadhaar authentication/OTP provider and a legally authorized PAN data provider are integrated and tested. A normal portal login, checkbox consent, or mobile SMS OTP is not proof that the person controls the Aadhaar number. The Worker must not send Aadhaar to any PAN provider before holder verification succeeds. The old `PAN_PROVIDER_NO_OTP_AUTHORIZED` flag is intentionally ignored. Do not import or query personal records from the supplied source archive until its origin, license, authorization, and permitted purpose have been verified. See `docs/AADHAAR-PAN-PROVIDER-REQUIREMENTS.md`.
+The one-time Admin bootstrap requires the `ADMIN_BOOTSTRAP_TOKEN` Worker secret and becomes unavailable after the first Admin exists. Apply database migrations in order, including `migrations/0010_single_aadhaar_pan_service.sql`, before deploying matching Worker code.
 
-## Controlled deployment
-
-Production deployment runs only from `setup/modular-foundation` when a commit message includes `[deploy-printportalindia]`. GitHub Actions validates the source and tests before Wrangler deploys the `printportalindia` Worker. Deployment credentials are stored only as repository Actions secrets (`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`).
+Production deployment runs only from `setup/modular-foundation` when a commit message includes `[deploy-printportalindia]`. GitHub Actions validates source and tests before Wrangler deploys. Deployment credentials remain in repository Actions secrets.
