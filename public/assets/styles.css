@@ -9,3 +9,16 @@
 .pan-lookup-card input[type=password]{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
 .consent-row{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;line-height:1.5}.consent-row input{margin-top:4px}
 .pan-result{padding:14px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;font-weight:700;letter-spacing:.08em}
+
+/* Single-service Aadhaar-to-PAN page */
+.single-service{max-width:980px}
+.single-service .welcome{min-height:310px}
+.single-service .account-panel{grid-template-columns:.8fr 1fr}
+.single-service .pan-lookup-card{margin-bottom:48px}
+.pan-lookup-card h2{font:800 27px Manrope,sans-serif;color:var(--navy);margin:.2rem 0 .7rem}
+.pan-lookup-card>p:not(.eyebrow){font-size:13px;line-height:1.7;color:var(--muted);max-width:700px}
+.pan-lookup-card form{max-width:620px}
+.pan-lookup-card input[type=password]{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.pan-lookup-card button:disabled{opacity:.55;cursor:wait}
+.signed-in{padding:14px;border:1px solid var(--line);border-radius:10px;background:#f7f9ff}
+@media(max-width:720px){.single-service .welcome{min-height:260px}.single-service .account-panel{grid-template-columns:1fr}}
