@@ -4,6 +4,7 @@ import { adminBootstrapStatus, bootstrapAdmin } from "./lib/admin-bootstrap.js";
 import { sendRegistrationOtp, verifyRegistrationOtp, completeRegistration, checkDiotpAccount } from "./lib/registration-otp.js";
 import { getAdminWalletOverview } from "./lib/admin-wallet.js";
 import { lookupPanByAadhaar } from "./lib/pan-lookup.js";
+import { listOrders, createOrder, updateOrder } from "./lib/orders.js";
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -125,11 +126,10 @@ async function api(request, env) {
       .bind(session.customer_id).first();
     return reply({ balance_paise: row?.balance_paise || 0, top_up_enabled: false });
   }
-  if (request.method === "GET" && url.pathname === "/api/orders") {
-    const result = await env.DB.prepare("SELECT id,service_code,description,quantity,amount_paise,status,created_at FROM print_orders WHERE customer_id=? ORDER BY created_at DESC LIMIT 25")
-      .bind(session.customer_id).all();
-    return reply({ orders: result.results || [] });
-  }
+  if (request.method === "GET" && url.pathname === "/api/orders") return await listOrders(env, session);
+  if (request.method === "POST" && url.pathname === "/api/orders") return await createOrder(request, env, session);
+  const orderMatch = url.pathname.match(/^\\/api\\/admin\\/orders\\/([a-f0-9-]{36})$/i);
+  if (request.method === "PATCH" && orderMatch) return await updateOrder(request, env, session, orderMatch[1]);
   if (request.method === "GET" && url.pathname === "/api/complaints") {
     const result = await env.DB.prepare("SELECT id,subject,message,status,created_at FROM complaints WHERE customer_id=? ORDER BY created_at DESC LIMIT 25")
       .bind(session.customer_id).all();
