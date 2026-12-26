@@ -99,3 +99,8 @@ if(lookupForm){
     }
   });
 }
+
+fetch("/api/me",{credentials:"same-origin",cache:"no-store"})
+  .then(async response=>{if(!response.ok)throw new Error("not signed in");return response.json();})
+  .then(data=>{if(data.customer)setSignedIn(data.customer);})
+  .catch(()=>{});
